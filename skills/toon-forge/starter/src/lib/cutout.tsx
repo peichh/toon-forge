@@ -33,7 +33,8 @@ export const cutoutLayout = (rig: CutRig, pose: Partial<FlatPose> = {}) => {
   const drop = (n: string) => R[n].h - R[n].pivot[1];
   const leg0 = Math.max(len('thighL') + len('shinL') + drop('footL'), len('thighR') + len('shinR') + drop('footR'));
   const unit = leg0 / FLAT_LEG, bent = !!(p.hipL || p.hipR || p.kneeL || p.kneeR);
-  const reach = (S: 'L' | 'R', h: number, k: number) => len('thigh' + S) * cosd(h) + len('shin' + S) * cosd(h - k) + drop('foot' + S);
+  const fore = (d: number) => Math.max(0.3, Math.abs(cosd(d))); // front view: a leg turned toward the camera is drawn shorter, never gone
+  const reach = (S: 'L' | 'R', h: number, k: number) => len('thigh' + S) * (side ? cosd(h) : fore(h)) + len('shin' + S) * (side ? cosd(h - k) : fore(h - k)) + drop('foot' + S);
   // the lower foot stays on the ground; bob beyond the pose's own plant, and air (FLAT units: 78 = one leg), lift the whole body
   // (with straight legs a bob would lift both feet off the floor, so it is left out: the standing leg keeps the body up)
   const extra = bent ? p.bob - Math.max(flatPlant(p.hipL, p.kneeL), flatPlant(p.hipR, p.kneeR)) : 0;
@@ -56,8 +57,8 @@ export const cutoutLayout = (rig: CutRig, pose: Partial<FlatPose> = {}) => {
   for (const [S, s, h, k, lift] of [['L', -1, p.hipL, p.kneeL, p.legL], ['R', 1, p.hipR, p.kneeR, p.legR]] as const) {
     const hip = at(body, T[`hip${S}`]!), root = tr(hip[0] + s * p.spread * 0.5 * unit, hip[1]);
     const kb = bent ? 0 : lift * 30, ht = h + kb * 0.6, kt = k + kb; // a lifted foot bends the knee, like lib/slim
-    const thigh = side ? place(root, [0, 0], 'thigh' + S, -ht - s * p.spread * 0.3) : place(root, [0, 0], 'thigh' + S, -s * p.spread * 0.3, Math.max(0.3, Math.abs(cosd(ht))));
-    const shin = side ? place(thigh, R['thigh' + S].end!, 'shin' + S, kt) : place(mul(thigh, sc(1, 1 / Math.max(0.3, Math.abs(cosd(ht))))), [R['thigh' + S].end![0], R['thigh' + S].pivot[1] + (R['thigh' + S].end![1] - R['thigh' + S].pivot[1]) * Math.max(0.3, Math.abs(cosd(ht)))], 'shin' + S, 0, Math.max(0.3, Math.abs(cosd(ht - kt))));
+    const thigh = side ? place(root, [0, 0], 'thigh' + S, -ht - s * p.spread * 0.3) : place(root, [0, 0], 'thigh' + S, -s * p.spread * 0.3, fore(ht));
+    const shin = side ? place(thigh, R['thigh' + S].end!, 'shin' + S, kt) : place(mul(thigh, sc(1, 1 / fore(ht))), [R['thigh' + S].end![0], R['thigh' + S].pivot[1] + (R['thigh' + S].end![1] - R['thigh' + S].pivot[1]) * fore(ht)], 'shin' + S, 0, fore(ht - kt));
     const ankle = at(shin, R['shin' + S].end!);
     out['foot' + S] = mul(mul(tr(ankle[0], ankle[1]), rot(side ? (kt - ht) * 0.45 : 0)), tr(-R['foot' + S].pivot[0], -R['foot' + S].pivot[1]));
   }

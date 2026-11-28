@@ -1,0 +1,279 @@
+{
+  "title": "ซอมบี้ไปทำบัตร (toon story test)",
+  "comp": "ZombieId",
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "cps": 10,
+  "brief": "9:16 dark-comedy cartoon: a newly risen zombie tries to renew his ID card at a government office. Subtitles, music and SFX; no voice.",
+  "story": {
+    "logline": "A freshly risen zombie wants a new ID card, but the district office needs proof that he is alive.",
+    "theme": "paperwork outlives everyone",
+    "want": "get an ID card",
+    "need": "a place in the system, even as a dead man",
+    "obstacle": "the clerk and the rule: no card without proof of life",
+    "stakes": "without a card he does not exist",
+    "change": "first shot: alone in a grave. last shot: a card in hand and a queue of zombies behind him",
+    "tone": "dark comedy, polite and bright"
+  },
+  "motif": "queue number",
+  "style": {
+    "look": "cel-shaded toon 3D, ink outlines, warm office, moonlit graveyard",
+    "palette": [
+      "#9DC58B",
+      "#6C4A9E",
+      "#B98580",
+      "#1E2A44",
+      "#F6C26B"
+    ],
+    "thaiFont": "Prompt",
+    "music": "Mixkit 'Secret Garden' (playful plucked strings)"
+  },
+  "caps": [
+    "3d",
+    "toon",
+    "thai-type",
+    "atmosphere"
+  ],
+  "cast": {
+    "zombie": {
+      "name": "ซอมบี้",
+      "color": "#B8E64C"
+    },
+    "clerk": {
+      "name": "เจ้าหน้าที่",
+      "color": "#C9B3F0"
+    }
+  },
+  "music": [
+    {
+      "file": "audio/bgm.mp3",
+      "from": 0,
+      "volume": 0.2
+    }
+  ],
+  "scenes": [
+    {
+      "id": "rise",
+      "beat": "hook",
+      "shot": "Moonlit graveyard, low angle: the zombie pushes up out of his grave",
+      "motion": "earth breaks, a hand then the zombie pushes up, camera rises with him",
+      "motif": "queue number",
+      "lead": 1.6,
+      "pad": 0.4,
+      "sfx": [
+        {
+          "file": "audio/sfx/gravel.wav",
+          "at": 0.3,
+          "volume": 0.8
+        },
+        {
+          "file": "audio/sfx/stomp.wav",
+          "at": 1.2,
+          "volume": 0.5
+        }
+      ],
+      "lines": [
+        {
+          "who": "zombie",
+          "text": "ตื่นมาวันแรกหลังตาย..."
+        },
+        {
+          "who": "zombie",
+          "text": "เรื่องด่วนที่สุดคือ..."
+        }
+      ]
+    },
+    {
+      "id": "title",
+      "beat": "want",
+      "shot": "Close on the zombie, title card pops in",
+      "motion": "push in on his face, he blinks, the title card pops",
+      "motif": "queue number",
+      "min": 2.4,
+      "lead": 0,
+      "pad": 0,
+      "sfx": [
+        {
+          "file": "audio/sfx/whoosh.wav",
+          "at": 0,
+          "volume": 0.6
+        },
+        {
+          "file": "audio/sfx/pop.wav",
+          "at": 0.25,
+          "volume": 0.8
+        }
+      ]
+    },
+    {
+      "id": "queue",
+      "beat": "setup",
+      "shot": "Office wide: the zombie shambles in, the queue board dings 13",
+      "motion": "the zombie shambles in dragging a foot, the queue board flips to 13",
+      "motif": "queue number",
+      "lead": 2.2,
+      "pad": 0.5,
+      "sfx": [
+        {
+          "file": "audio/sfx/ding.wav",
+          "at": 2.0,
+          "volume": 0.7
+        }
+      ],
+      "lines": [
+        {
+          "who": "clerk",
+          "text": "บัตรคิว 13 เชิญช่องหนึ่งครับ"
+        }
+      ]
+    },
+    {
+      "id": "counter",
+      "beat": "obstacle",
+      "shot": "Side two-shot at the counter",
+      "motion": "he leans on the counter, the clerk recoils then recovers, heads turn line by line",
+      "motif": "queue number",
+      "lead": 0.4,
+      "lines": [
+        {
+          "who": "clerk",
+          "text": "ขอบัตรประชาชนใบเก่าด้วยครับ"
+        },
+        {
+          "who": "zombie",
+          "text": "ฝังไปพร้อมศพแล้วครับ"
+        },
+        {
+          "who": "clerk",
+          "text": "งั้นขอหนังสือรับรองว่ายังมีชีวิตอยู่ครับ",
+          "hold": 0.6
+        }
+      ]
+    },
+    {
+      "id": "think",
+      "beat": "try",
+      "shot": "Dream space: camera circles the zombie a full 360 while he thinks",
+      "motion": "camera orbits a full 360 while he scratches his head and checks his pulse",
+      "motif": "queue number",
+      "lead": 0.6,
+      "pad": 0.8,
+      "sfx": [
+        {
+          "file": "audio/sfx/swoosh.wav",
+          "at": 0,
+          "volume": 0.5
+        },
+        {
+          "file": "audio/sfx/heartbeat.wav",
+          "at": 4.2,
+          "volume": 0.9
+        },
+        {
+          "file": "audio/sfx/tick.wav",
+          "at": 5.6,
+          "volume": 0.6
+        }
+      ],
+      "lines": [
+        {
+          "who": "zombie",
+          "text": "ยังมีชีวิต..."
+        },
+        {
+          "who": "zombie",
+          "text": "หัวใจไม่เต้นมาสามวันแล้ว นับไหมครับ",
+          "hold": 0.5
+        }
+      ]
+    },
+    {
+      "id": "form",
+      "beat": "turn",
+      "shot": "Over the zombie's shoulder onto the clerk, who slides a form across",
+      "motion": "the clerk slides a form across, the zombie's head tilts",
+      "motif": "queue number",
+      "lead": 1.0,
+      "sfx": [
+        {
+          "file": "audio/sfx/thud.wav",
+          "at": 0.2,
+          "volume": 0.5
+        }
+      ],
+      "lines": [
+        {
+          "who": "clerk",
+          "text": "...",
+          "hold": 0.2
+        },
+        {
+          "who": "clerk",
+          "text": "งั้นกรอกแบบฟอร์ม ผู้ไม่มีชีวิต ช่องสามครับ",
+          "sfx": [
+            {
+              "file": "audio/sfx/paper.wav",
+              "at": 0.6,
+              "volume": 0.7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stamp",
+      "beat": "payoff",
+      "shot": "Side: the clerk stamps, the zombie gets his card and cheers",
+      "motion": "the stamp slams, the card slides over, he throws both arms up",
+      "motif": "queue number",
+      "lead": 1.6,
+      "pad": 0.6,
+      "sfx": [
+        {
+          "file": "audio/sfx/stamp.wav",
+          "at": 1.0,
+          "volume": 0.9
+        },
+        {
+          "file": "audio/sfx/sparkle.wav",
+          "at": 1.4,
+          "volume": 0.6
+        }
+      ],
+      "lines": [
+        {
+          "who": "zombie",
+          "text": "ได้บัตรแล้ว!!"
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "beat": "tag",
+      "shot": "Office wide: board dings 14, three more zombies shamble in; the clerk slumps",
+      "motion": "board flips to 14, three zombies shamble in, the clerk slumps on the desk",
+      "motif": "queue number",
+      "lead": 2.4,
+      "pad": 2.2,
+      "sfx": [
+        {
+          "file": "audio/sfx/ding.wav",
+          "at": 0.3,
+          "volume": 0.7
+        },
+        {
+          "file": "audio/sfx/stomp.wav",
+          "at": 0.9,
+          "volume": 0.6
+        }
+      ],
+      "lines": [
+        {
+          "who": "clerk",
+          "text": "ลำดับ 14... ซอมบี้อีกแล้วเหรอ"
+        }
+      ]
+    }
+  ]
+}

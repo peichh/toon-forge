@@ -6,7 +6,9 @@ Story-first, code-only 2D and 3D animation skill. From an idea to a finished ani
 2. **Distinctive characters**: identity stack, originality rules, character sheet, line-up test (`references/character-identity.md`)
 3. **Storyboard**: shot design, continuity, timing, a picture board before the full render (`references/storyboard.md`)
 4. **Animation**: flat and slim 2D people, stickman, hand-drawn ink, 2.5D parallax, cel-shaded 3D characters and sets
-5. **Sound and render**: synthesized SFX, royalty-free music finder, Thai subtitles, scene-cached renders, QA
+5. **Looks**: thin ink + watercolour, gouache, pencil, crayon, cut-out, manga and more; anime in six genre styles;
+   a style measured from reference images (`references/looks.md`, `references/anime.md`)
+6. **Sound and render**: synthesized SFX, royalty-free music finder, Thai subtitles, scene-cached renders, QA
 
 Everything is React/SVG/Three.js in [Remotion](https://www.remotion.dev) plus FFmpeg. No AI image or video
 generators, no Blender. It needs no other skill.

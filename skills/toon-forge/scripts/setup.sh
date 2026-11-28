@@ -31,5 +31,8 @@ done
 [ -s "$HOME_DIR/fonts/prompt/OFL.txt" ] || curl -sfL -o "$HOME_DIR/fonts/prompt/OFL.txt" https://github.com/google/fonts/raw/main/ofl/prompt/OFL.txt || true
 echo "OK   Prompt Thai font"
 echo "on demand: forge.py init installs @remotion/three + three only for 3D; scripts/thai-fonts.sh fetches other Thai fonts"
-python3 -c "import numpy" 2>/dev/null && echo "OK   numpy" || echo "optional: pip install numpy (scripts/charref.py, characters from a reference image)"
+if python3 -c "import numpy" 2>/dev/null; then echo "OK   numpy"; else
+  (python3 -m pip install -q numpy 2>/dev/null || python3 -m pip install -q --user --break-system-packages numpy 2>/dev/null) && echo "NEW  numpy" \
+    || echo "optional: pip install numpy (scripts/styleref.py and charref.py: style and characters from a reference image)"
+fi
 [ "$ok" = 1 ] && echo "READY: $HOME_DIR" || { echo "Setup finished with errors (see FAIL lines)."; exit 1; }

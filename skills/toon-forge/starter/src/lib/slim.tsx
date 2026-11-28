@@ -23,6 +23,17 @@ export type SlimHand = 'relaxed' | 'open' | 'fist' | 'point' | 'thumb' | 'peace'
 export type SlimLook = {
   skin: string; hair: string; hairStyle: SlimHair; top: string; bottom: string; shoe: string; sole: string;
   sleeves?: 'long' | 'short'; shorts?: boolean; mask?: boolean; lashes?: boolean; build?: number; ink?: string;
+  /** a knee skirt in this colour over bare legs (the `bottom` colour is then the socks) */ skirt?: string;
+  /** neckline drawn on the top: sailor collar + scarf, blazer with shirt and tie, or a hood; `accent` colours the scarf / tie / strings, `collar` the sailor collar or shirt */
+  neckline?: 'sailor' | 'blazer' | 'hood' | 'shirt' | 'vneck'; accent?: string; collar?: string;
+  /** hem of the skirt below the hips (62 = knee skirt, 120 = midi, 172 = to the ankles: a robe or sarong) */ skirtLen?: number;
+  /** a layer worn over `top`: jacket (length 0), long coat (length 120+) or, with sleeveless, a vest. `top` shows in the opening. */
+  coat?: { color: string; length?: number; sleeveless?: boolean; closed?: boolean };
+  /** a cloth band at the waist */ sash?: string;
+  glasses?: boolean; mustache?: boolean; /** lines of age on the face */ old?: boolean;
+  /** 1 = the kit's 6-heads-tall cartoon; 0.8 gives about 7½ heads, the proportion of a real adult */ headScale?: number;
+  /** an ink line around every part (arm, leg, torso, head), like a drawing: width in character units (1.2 is a thin pen) */
+  outline?: { color: string; width: number };
 };
 export const SLIM_LOOKS: Record<string, SlimLook> = {
   mek: { skin: '#F0BE98', hair: '#2B211D', hairStyle: 'wavy', top: '#E2674A', bottom: '#3E4A3A', shoe: '#F2F2EE', sole: '#B9B5AC', sleeves: 'long' },
@@ -202,6 +213,9 @@ const Face: React.FC<{ look: SlimLook; expr: FlatExpr; yaw: number; blink: numbe
       {[-1, 1].map((s) => at(s * 10, 1, eye(s), 'e' + s))}
       {[-1, 1].map((s) => at(s * 14, 11, <ellipse rx={5} ry={2.6} fill="#F07A6A" opacity={0.28} />, 'c' + s))}
       {at(1, 9, line([[0, -1], [2.4, 4], [-0.8, 5]], 2, shade(look.skin, 0.72)))}
+      {look.old && [-1, 1].map((s) => at(s * 13, 8, <path d={`M${-s * 4} -3 Q${-s * 1} 2 ${-s * 5} 7`} stroke={shade(look.skin, 0.68)} strokeWidth={1.3} fill="none" strokeLinecap="round" />, 'o' + s))}
+      {look.glasses && [-1, 1].map((s) => at(s * 10, 1, <g><rect x={-7.5} y={-5.5} width={15} height={11} rx={3} fill="rgba(255,255,255,0.28)" stroke={ink} strokeWidth={1.6} /><path d={`M${-s * 7.5} 0 L${-s * 10} 0`} stroke={ink} strokeWidth={1.6} /></g>, 'g' + s))}
+      {look.mustache && at(0, 15.6, <path d="M-9 1.5 Q-5 -3 0 0 Q5 -3 9 1.5 Q4 0.5 0 2 Q-4 0.5 -9 1.5 Z" fill={shade(look.hair, 0.9)} />)}
       {look.mask
         ? at(0, 13, <g><path d="M-19 -9 Q0 -13 19 -9 L18 8 Q0 15 -18 8 Z" fill="#F3F5F7" /><path d="M-15 -2 Q0 -5 15 -2 M-15 4 Q0 1 15 4" stroke="#D5DADF" strokeWidth={1.5} fill="none" /></g>)
         : at(0, 19, m)}
@@ -209,13 +223,13 @@ const Face: React.FC<{ look: SlimLook; expr: FlatExpr; yaw: number; blink: numbe
   );
 };
 
-export const SlimHead: React.FC<{ look: SlimLook; yaw?: number; expr?: FlatExpr; blink?: number; mouth?: number }> = ({ look, yaw = 0, expr = 'neutral', blink = 0, mouth = 0 }) => {
+export const SlimHead: React.FC<{ look: SlimLook; yaw?: number; expr?: FlatExpr; blink?: number; mouth?: number; noBack?: boolean }> = ({ look, yaw = 0, expr = 'neutral', blink = 0, mouth = 0, noBack }) => {
   const sa = Math.sin(rad(yaw)), ca = Math.cos(rad(yaw)), ae = rad(yaw <= 90 ? yaw * 0.7 : 63 + (yaw - 90) * (117 / 90));
   const ears = [-1, 1].map((s) => { const t = rad(s * 90) + ae; return { s, x: 24 * Math.sin(t), z: Math.cos(t) }; });
   const ear = (e: { s: number; x: number }) => <g key={e.s}><ellipse cx={e.x} cy={3} rx={4.6} ry={7} fill={look.skin} /><ellipse cx={e.x} cy={3} rx={2} ry={4} fill={shade(look.skin, 0.85)} /></g>;
   return (
     <g>
-      <Hair look={look} yaw={yaw} part="back" />
+      {!noBack && <Hair look={look} yaw={yaw} part="back" />}
       {ears.filter((e) => e.z <= 0.25).map(ear)}
       <path d={FACE} fill={look.skin} />
       <path d="M8 -30 C22 -26 26 -10 24 4 C22 18 12 29 0 31 C10 22 16 6 8 -30 Z" fill={shade(look.skin, 0.93)} opacity={Math.max(0, ca)} />
@@ -227,36 +241,66 @@ export const SlimHead: React.FC<{ look: SlimLook; yaw?: number; expr?: FlatExpr;
   );
 };
 
+export type SlimHeadSlot = { yaw: number; expr: FlatExpr; blink: number; mouth: number };
+const neckline = (look: SlimLook, back: boolean, hw: number) => {
+  const acc = look.accent ?? '#D9483B', y = SH_Y - 8;
+  if (look.neckline === 'sailor') {
+    const c = look.collar ?? '#2B3A67';
+    return back
+      ? <path d={`M${-hw} ${y} L${hw} ${y} L${hw - 8} ${y + 46} L${-hw + 8} ${y + 46} Z M${-hw + 12} ${y + 38} L${hw - 12} ${y + 38}`} fill={c} stroke="#fff" strokeWidth={2.4} />
+      : <g><path d={`M${-hw} ${y} L-13 ${y} L0 ${y + 30} L13 ${y} L${hw} ${y} L${hw - 4} ${y + 22} L0 ${y + 62} L${-hw + 4} ${y + 22} Z`} fill={c} /><path d={`M${-hw + 8} ${y + 20} L0 ${y + 54} L${hw - 8} ${y + 20}`} fill="none" stroke="#fff" strokeWidth={2.4} /><path d={`M0 ${y + 56} L-13 ${y + 86} L-3 ${y + 80} L0 ${y + 94} L3 ${y + 80} L13 ${y + 86} Z`} fill={acc} /></g>;
+  }
+  if (look.neckline === 'blazer') {
+    if (back) return null;
+    const dk = shade(look.top, 0.8);
+    return <g><path d={`M-15 ${y} L0 ${y + 84} L15 ${y} Z`} fill={look.collar ?? '#fff'} /><path d={`M-4.5 ${y + 8} L4.5 ${y + 8} L6.5 ${y + 58} L0 ${y + 70} L-6.5 ${y + 58} Z`} fill={acc} /><path d={`M-15 ${y} L-30 ${y + 30} L-18 ${y + 40} L0 ${y + 84} L18 ${y + 40} L30 ${y + 30} L15 ${y}`} fill="none" stroke={dk} strokeWidth={3} strokeLinejoin="round" /></g>;
+  }
+  if (look.neckline === 'shirt') {
+    const c = look.collar ?? '#ffffff';
+    return back ? <path d={`M-15 ${y - 2} L15 ${y - 2} L15 ${y + 8} L-15 ${y + 8} Z`} fill={c} /> : <g><path d={`M-14 ${y - 2} L-24 ${y + 12} L-6 ${y + 24} L0 ${y + 8} Z`} fill={c} /><path d={`M14 ${y - 2} L24 ${y + 12} L6 ${y + 24} L0 ${y + 8} Z`} fill={c} opacity={0.9} /></g>;
+  }
+  if (look.neckline === 'vneck') return back ? null : <path d={`M-13 ${y} L0 ${y + 34} L13 ${y} Z`} fill={shade(look.skin, 0.94)} />;
+  const dk = shade(look.top, 0.78);
+  return back
+    ? <path d={`M-30 ${y - 6} Q0 ${y + 66} 30 ${y - 6} Z`} fill={dk} />
+    : <g><path d={`M-26 ${y - 4} Q0 ${y + 40} 26 ${y - 4} L16 ${y - 6} Q0 ${y + 18} -16 ${y - 6} Z`} fill={dk} />{line([[-7, y + 22], [-8, y + 62]], 2.6, look.accent ?? '#fff')}{line([[7, y + 22], [8, y + 62]], 2.6, look.accent ?? '#fff')}</g>;
+};
+
 /** Slim flat-vector person. Same pose model as FlatCharacter; handL/handR pick finger shapes. */
 export const SlimCharacter: React.FC<{
   x: number; y: number; look: SlimLook; pose?: FlatPose; scale?: number; dir?: 1 | -1; expr?: FlatExpr;
   blink?: number; mouth?: number; handL?: SlimHand; handR?: SlimHand; shadow?: boolean;
-}> = ({ x, y, look, pose = FLAT_REST, scale = 1, dir = 1, expr = 'neutral', blink = 0, mouth = 0, handL = 'relaxed', handR = 'relaxed', shadow = true }) => {
+  /** draw your own head instead of the built-in one (lib/anime does): head space has the head centre at 0,0 and the chin at y = 31.
+   *  `headBack` is drawn behind the whole body (long hair), `head` in front of the torso. */
+  head?: (h: SlimHeadSlot) => React.ReactNode; headBack?: (h: SlimHeadSlot) => React.ReactNode;
+}> = ({ x, y, look, pose = FLAT_REST, scale = 1, dir = 1, expr = 'neutral', blink = 0, mouth = 0, handL = 'relaxed', handR = 'relaxed', shadow = true, head, headBack }) => {
   const j = slimJoints(pose, look), b = look.build ?? 1, yaw = (pose.yaw ?? 0) * 90;
   const kx = 0.58 + 0.42 * Math.abs(j.ca), top = look.top, topD = shade(top, 0.84), bot = look.bottom, botD = shade(bot, 0.82);
   const back = j.ca < -0.2;
   const torsoT = `translate(0 ${-j.bob}) rotate(${pose.lean} 0 ${HIP_Y})`;
   const legEl = (l: ReturnType<typeof slimJoints>['legL'], s: number, far: boolean) => {
     const toe = s * j.ca + j.sa >= 0 ? 1 : -1, c = far ? botD : bot, sole = l.foot[1] + 12;
+    if (look.skirt && (look.skirtLen ?? 62) > 150) return <g key={'leg' + s} filter={ol}><path d={`M${l.foot[0] - 12} ${sole} Q${l.foot[0] + toe * 2} ${sole - 16} ${l.foot[0] + 12 + toe * 4} ${sole} Z`} fill={far ? shade(look.shoe, 0.9) : look.shoe} /></g>;
     const w = 12 + 8 * Math.abs(j.sa), off = toe * 9 * Math.abs(j.sa), x0 = l.foot[0] - w + off, x1 = l.foot[0] + w + off;
-    const shin = look.shorts ? look.skin : c;
+    const shin = look.shorts || look.skirt ? look.skin : c;
     return (
-      <g key={'leg' + s}>
-        {line([l.top, l.knee], 31 * b, c)}
+      <g key={'leg' + s} filter={ol}>
+        {line([l.top, l.knee], (look.skirt || look.shorts ? 27 : 31) * b, look.skirt || look.shorts ? (far ? shade(look.skin, 0.92) : look.skin) : c)}
         {line([lerp(l.knee, l.top, look.shorts ? 0.25 : 0), l.knee, l.foot], 25 * b, shin)}
-        {look.shorts && line([l.top, lerp(l.top, l.knee, 0.7)], 33 * b, c)}
-        {!look.shorts && line([lerp(l.knee, l.top, 0.12), lerp(l.knee, l.foot, 0.12)], 2.4, shade(bot, 0.7), { opacity: 0.6, strokeDasharray: '7 30' })}
+        {look.skirt && line([lerp(l.knee, l.foot, 0.45), l.foot], 25.5 * b, c)}
+        {look.shorts && !look.skirt && line([l.top, lerp(l.top, l.knee, 0.7)], 33 * b, c)}
+        {!look.shorts && !look.skirt && line([lerp(l.knee, l.top, 0.12), lerp(l.knee, l.foot, 0.12)], 2.4, shade(bot, 0.7), { opacity: 0.6, strokeDasharray: '7 30' })}
         <path d={`M${x0} ${sole} L${x0} ${sole - 7} Q${x0 + (toe > 0 ? 2 : 6)} ${sole - 17} ${x0 + w} ${sole - 17} Q${x1 - (toe > 0 ? 4 : 0)} ${sole - 17} ${x1} ${sole - 6} L${x1} ${sole} Z`} fill={far ? shade(look.shoe, 0.9) : look.shoe} />
         <rect x={x0} y={sole - 4.5} width={x1 - x0} height={4.5} rx={2} fill={look.sole} />
       </g>
     );
   };
   const armEl = (aj: ReturnType<typeof slimJoints>['L'], g: SlimHand, far: boolean) => {
-    const c = far ? topD : top, longS = look.sleeves !== 'short', cuff = lerp(aj.E, aj.H, 0.86), elbowEnd = lerp(aj.S, aj.E, 0.55);
+    const sl = look.coat && !look.coat.sleeveless ? look.coat.color : top, c = far ? shade(sl, 0.84) : sl, longS = look.sleeves !== 'short' || !!(look.coat && !look.coat.sleeveless), cuff = lerp(aj.E, aj.H, 0.86), elbowEnd = lerp(aj.S, aj.E, 0.55);
     const ang = deg(Math.atan2(-(aj.H[0] - aj.E[0]), aj.H[1] - aj.E[1]));
     const skin = far ? shade(look.skin, 0.92) : look.skin;
     return (
-      <g key={'arm' + aj.s}>
+      <g key={'arm' + aj.s} filter={ol}>
         {line([aj.S, aj.E, aj.H], 15, skin)}
         {longS ? line([aj.S, aj.E, cuff], 20, c) : line([aj.S, elbowEnd], 22, c)}
         {longS && line([lerp(aj.E, aj.H, 0.8), cuff], 20, shade(c, 0.88))}
@@ -267,6 +311,10 @@ export const SlimCharacter: React.FC<{
   };
   const hw = 39 * b, torso = `M${-14 * b} ${SH_Y - 6} L${-hw + 8} ${SH_Y - 2} Q${-hw} ${SH_Y + 2} ${-hw} ${SH_Y + 20} L${-36 * b} ${HIP_Y + 2} Q${-36 * b} ${HIP_Y + 12} ${-30 * b} ${HIP_Y + 12} L${30 * b} ${HIP_Y + 12} Q${36 * b} ${HIP_Y + 12} ${36 * b} ${HIP_Y + 2} L${hw} ${SH_Y + 20} Q${hw} ${SH_Y + 2} ${hw - 8} ${SH_Y - 2} L${14 * b} ${SH_Y - 6} Z`;
   const uid = 'sl' + React.useId().replace(/[^a-zA-Z0-9]/g, '');
+  const ol = look.outline ? `url(#${uid}o)` : undefined, hs = look.headScale ?? 1;
+  const hairBehind = look.hairStyle === 'long' && j.ca > 0.1; // seen from the front, long hair hangs behind the shoulders, not over the chest
+  const coat = look.coat, body = coat ? coat.color : top, bodyD = shade(body, 0.84), sLen = look.skirtLen ?? 62, sW = 56 + (sLen - 62) * 0.16;
+  const headT = `translate(${j.head[0]} ${j.head[1]}) rotate(${j.headAngle})${hs !== 1 ? ` translate(0 ${(HRY - 6) * (1 - hs)}) scale(${hs})` : ''}`;
   const roll = pose.roll ?? 0, air = pose.air ?? 0, sq = pose.squash ?? 1;
   // rolled (lying): lift so the lowest rotated part (head, elbow, hand, knee, foot, torso corner) rests on the floor
   const lowest = (deg: number) => {
@@ -288,27 +336,38 @@ export const SlimCharacter: React.FC<{
   return (
     <g transform={`translate(${x} ${y}) scale(${scale * dir} ${scale})`}>
       {shadow && <ellipse cx={0} cy={2} rx={(58 * b * (1 + 1.6 * Math.abs(Math.sin(rad(roll))))) / (1 + air / 220)} ry={9 / (1 + air / 400)} fill="#000" opacity={0.12 / (1 + air / 160)} />}
+      {look.outline && <defs><filter id={`${uid}o`} filterUnits="userSpaceOnUse" x={-420} y={-760} width={840} height={900} colorInterpolationFilters="sRGB"><feMorphology in="SourceAlpha" operator="dilate" radius={look.outline.width} result="d" /><feFlood floodColor={look.outline.color} /><feComposite in2="d" operator="in" result="o" /><feMerge><feMergeNode in="o" /><feMergeNode in="SourceGraphic" /></feMerge></filter></defs>}
       <g transform={bodyT}>
+        {hairBehind && !head ? <g transform={headT} filter={ol}><Hair look={look} yaw={yaw} part="back" /></g> : null}
+        {headBack ? <g transform={headT}>{headBack({ yaw, expr, blink, mouth })}</g> : null}
         {farArms.map((a) => armEl(a, hand(a), true))}
         {legsOrder.map(([l, s], i) => legEl(l, s, legsOrder.length > 1 && i === 0 && Math.abs(j.sa) > 0.3))}
-        <g transform={torsoT}>
-          <rect x={-35 * b * kx} y={HIP_Y - 6} width={70 * b * kx} height={30} rx={8} fill={bot} />
+        <g transform={torsoT} filter={ol}>
+          {look.skirt
+            ? <g><path d={`M${-34 * b * kx} ${HIP_Y - 8} L${-sW * b * kx} ${HIP_Y + sLen} Q0 ${HIP_Y + sLen + 10} ${sW * b * kx} ${HIP_Y + sLen} L${34 * b * kx} ${HIP_Y - 8} Z`} fill={look.skirt} /><path d={`M${6 * b * kx} ${HIP_Y - 8} L${10 * b * kx} ${HIP_Y + sLen + 9} Q${sW * 0.6 * b * kx} ${HIP_Y + sLen + 6} ${sW * b * kx} ${HIP_Y + sLen} L${34 * b * kx} ${HIP_Y - 8} Z`} fill={shade(look.skirt, 0.86)} />{sLen < 100 && <path d={`M${-18 * b * kx} ${HIP_Y + 10} L${-26 * b * kx} ${HIP_Y + sLen + 4} M${4 * b * kx} ${HIP_Y + 10} L${6 * b * kx} ${HIP_Y + sLen + 6} M${24 * b * kx} ${HIP_Y + 10} L${36 * b * kx} ${HIP_Y + sLen + 3}`} fill="none" stroke={shade(look.skirt, 0.78)} strokeWidth={2.4} strokeLinecap="round" />}</g>
+            : <rect x={-35 * b * kx} y={HIP_Y - 6} width={70 * b * kx} height={30} rx={8} fill={bot} />}
+          {coat && (coat.length ?? 0) > 0 && (() => { const L = HIP_Y + (coat.length ?? 0), w0 = 37 * b * kx, w1 = (40 + (coat.length ?? 0) * 0.06) * b * kx, gap = back || coat.closed ? 0 : 9 * kx; return <g><path d={`M${-w0} ${HIP_Y - 8} L${-w1} ${L} L${-gap} ${L} L${-gap * 0.6} ${HIP_Y - 8} Z`} fill={body} /><path d={`M${gap * 0.6} ${HIP_Y - 8} L${gap} ${L} L${w1} ${L} L${w0} ${HIP_Y - 8} Z`} fill={bodyD} /></g>; })()}
           <rect x={-7} y={NECK_B - 22} width={14} height={30} rx={6} fill={shade(look.skin, 0.88)} />
           <g transform={kx < 0.999 ? `translate(${j.sa * 4} 0) scale(${kx} 1)` : undefined}>
             <clipPath id={uid}><path d={torso} /></clipPath>
-            <path d={torso} fill={top} />
+            <path d={torso} fill={body} />
             <g clipPath={`url(#${uid})`}>
-              <path d={`M${16 * b} ${SH_Y - 10} Q${30 * b} ${SH_Y + 50} ${22 * b} ${HIP_Y + 20} L${60} ${HIP_Y + 20} L60 ${SH_Y - 10} Z`} fill={topD} />
-              <rect x={-60} y={HIP_Y} width={120} height={14} fill={shade(top, 0.9)} />
-              {line([[-hw + 10, SH_Y + 30], [-hw + 18, SH_Y + 44]], 2.4, topD)}
-              {line([[-20, HIP_Y - 10], [-10, HIP_Y - 4]], 2.4, topD)}
+              {coat && !back && !coat.closed && <path d={`M-13 ${SH_Y - 10} L-17 ${HIP_Y + 16} L17 ${HIP_Y + 16} L13 ${SH_Y - 10} Z`} fill={top} />}
+              <path d={`M${16 * b} ${SH_Y - 10} Q${30 * b} ${SH_Y + 50} ${22 * b} ${HIP_Y + 20} L${60} ${HIP_Y + 20} L60 ${SH_Y - 10} Z`} fill={coat ? bodyD : topD} />
+              {!coat && <rect x={-60} y={HIP_Y} width={120} height={14} fill={shade(top, 0.9)} />}
+              {coat && !back && !coat.closed && look.outline && <path d={`M-13 ${SH_Y - 10} L-17 ${HIP_Y + 16} M13 ${SH_Y - 10} L17 ${HIP_Y + 16}`} stroke={look.outline.color} strokeWidth={look.outline.width * 1.4} fill="none" />}
+              {look.sash && <path d={`M-60 ${HIP_Y - 34} L60 ${HIP_Y - 34} L60 ${HIP_Y - 6} L-60 ${HIP_Y - 6} Z`} fill={look.sash} />}
+              {look.sash && <path d={`M8 ${HIP_Y - 34} L60 ${HIP_Y - 34} L60 ${HIP_Y - 6} L10 ${HIP_Y - 6} Z`} fill={shade(look.sash, 0.86)} />}
+              {!look.outline && line([[-hw + 10, SH_Y + 30], [-hw + 18, SH_Y + 44]], 2.4, coat ? bodyD : topD)}
+              {!look.outline && line([[-20, HIP_Y - 10], [-10, HIP_Y - 4]], 2.4, coat ? bodyD : topD)}
             </g>
-            {!back && <path d={`M-14 ${SH_Y - 6} Q0 ${SH_Y + 8} 14 ${SH_Y - 6} L10 ${SH_Y - 7} Q0 ${SH_Y + 2} -10 ${SH_Y - 7} Z`} fill={shade(top, 0.82)} />}
+            {!back && !look.neckline && <path d={`M-14 ${SH_Y - 6} Q0 ${SH_Y + 8} 14 ${SH_Y - 6} L10 ${SH_Y - 7} Q0 ${SH_Y + 2} -10 ${SH_Y - 7} Z`} fill={shade(top, 0.82)} />}
+            {look.neckline && <g clipPath={`url(#${uid})`}>{neckline(look, back, hw)}</g>}
           </g>
         </g>
-        <g transform={`translate(${j.head[0]} ${j.head[1]}) rotate(${j.headAngle})`}>
+        <g transform={headT} filter={ol}>
           <ellipse cx={0} cy={HRY - 4} rx={9} ry={5} fill={shade(look.skin, 0.8)} opacity={back ? 0 : 0.6} />
-          <SlimHead look={look} yaw={yaw} expr={expr} blink={blink} mouth={mouth} />
+          {head ? head({ yaw, expr, blink, mouth }) : <SlimHead look={look} yaw={yaw} expr={expr} blink={blink} mouth={mouth} noBack={hairBehind} />}
         </g>
         {nearArms.map((a) => armEl(a, hand(a), false))}
       </g>

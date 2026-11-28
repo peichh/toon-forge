@@ -1,6 +1,6 @@
 ---
 name: toon-forge
-description: Story-first, code-only 2D and 3D animation (Remotion + React/SVG + Three.js + FFmpeg; no AI image or video generators, no Blender). Takes an idea to a finished animated film through premise and plot, story structure and beat sheet, a distinctive original cast with a character sheet and line-up test, a storyboard with shot design and a picture board, then frame-driven animation with Thai subtitles, synthesized sound effects and music. Covers flat and slim 2D cartoon people, stickman and vector figures, hand-drawn ink and wash, 2.5D parallax, cel-shaded 3D toon characters and sets, characters from a reference image, atmosphere, diagrams and physics. Use for การ์ตูน, แอนิเมชัน 2D/3D, ออกแบบตัวละคร, พลอต, วางโครงเรื่อง, สตอรี่บอร์ด, animated short, skit, explainer with characters. Self-contained: installs its own dependencies and needs no other skill.
+description: Story-first, code-only 2D and 3D animation (Remotion + React/SVG + Three.js + FFmpeg; no AI image or video generators, no Blender). Takes an idea to a finished animated film through premise and plot, story structure and beat sheet, a distinctive original cast with a character sheet and line-up test, a storyboard with shot design and a picture board, then frame-driven animation with Thai subtitles, synthesized sound effects and music. Covers realistic-proportion people in thin ink and watercolour, many finishes (watercolour, gouache, pencil, crayon, paper cut-out, manga, comic, vintage), a style measured from reference images, anime characters in six genre styles with whole bodies from every side, flat and slim 2D cartoon people, stickman and vector figures, hand-drawn ink and wash, 2.5D parallax, cel-shaded 3D toon characters and sets, characters from a reference image, atmosphere, diagrams and physics. Use for การ์ตูน, แอนิเมชัน 2D/3D, อนิเมะ, สีน้ำ, สไตล์จากเรฟ, ออกแบบตัวละคร, พลอต, วางโครงเรื่อง, สตอรี่บอร์ด, animated short, skit, explainer with characters. Self-contained: installs its own dependencies and needs no other skill.
 ---
 
 # Toon Forge
@@ -60,6 +60,8 @@ and a synthesized SFX set into the project. Register each film as a `<Compositio
 | `toon` | cel-shaded 3D characters with ink outlines, sets, Thai signs, orbit camera | `lib/toon`, `lib/three` | `toon-story.md`, `toon-characters.md` |
 | `3d` | Three.js stage, camera rig, lights, environments | `lib/three` | header of `lib/three.tsx` |
 | `refchar` | an original character drawn from a reference image | `lib/refchar`, `scripts/charref.py` | `character-from-reference.md` |
+| `look` | watercolour, thin ink + wash, gouache, pencil, crayon, cut-out, manga, comic, vintage; a style measured from a reference image | `lib/look`, `scripts/styleref.py` | `looks.md` |
+| `anime` | anime characters (six genre presets, whole body, every side), speed lines, impact frames, skies, petals | `lib/anime` | `anime.md` |
 | `atmosphere` | fog, particles, god rays, glow, vignette, grade | `lib/atmosphere` | header of the file |
 | `diagram` | animated diagrams inside a story | `lib/diagram` | header of the file |
 | `thai-type` | Thai kinetic text and titles | `lib/typography` | header of the file |
@@ -70,7 +72,8 @@ space, real light or turning bodies. Do not mix 2D and 3D characters in one film
 
 Examples (`forge.py init <project> --example <name>`): `life-time` (flat 2D story, 16:9), `zombie-id` (3D toon
 episode, 9:16), `paper-plane` (hand-drawn, cut to music), `zombie-biology` (stickman explainer), `ref-character`
-(reference-image character), `apocalypse-observer` (3D atmosphere). Read the closest one before writing a new film. Examples
+(reference-image character), `apocalypse-observer` (3D atmosphere), `style-lab` (every look on one scene, the ink +
+watercolour cast sheet, anime turnarounds, poses and shots). Read the closest one before writing a new film. Examples
 with music get a synthesized stand-in track at init; replace it with `find-music.py` (section 6).
 
 ## 3. Story and timeline files
@@ -100,6 +103,11 @@ A film without dialogue (music-driven, `handmade`) can skip `script.json` and wr
 4. Keep one look object per character in one file; every scene imports it.
 
 From a picture the user sent: `references/character-from-reference.md` first (rights, then the trace-compare loop).
+
+Choose the look with the cast, not after: realistic-proportion people in thin ink and watercolour, anime of a given
+genre, pencil, cut-out and the rest are in `references/looks.md` and `references/anime.md`. When the user sends
+pictures for the *style*, measure them with `scripts/styleref.py` (`looks.md` §3). Show `LookSheet` or a cast sheet
+in two or three candidate looks when the user has not chosen one.
 
 ## 5. Animation rules
 

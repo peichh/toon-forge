@@ -1,0 +1,27 @@
+{
+  "title": "กองเหมือนตึก",
+  "comp": "OfficeShift",
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "cps": 10,
+  "cast": { "worker": { "name": "พี่เชน", "color": "#8FB8D9" } },
+  "music": [ { "file": "audio/bgm.mp3", "from": 0, "volume": 0.14 } ],
+  "scenes": [
+    { "id": "wide", "shot": "Wide office interior, slow push in: the worker at a desk between two tall book stacks",
+      "lead": 1.4, "pad": 0.4,
+      "lines": [ { "who": "worker", "text": "เอกสารประจำเดือนนี้ครับ…" } ] },
+    { "id": "close", "shot": "Close on the worker's tired face peeking between the stacks",
+      "lead": 0.5, "pad": 0.5,
+      "lines": [ { "who": "worker", "text": "กองเหมือนตึกเลยครับเนี่ย!" } ] },
+    { "id": "crash", "shot": "Wide again: the tall stack wobbles and the top books topple one by one",
+      "lead": 1.6, "pad": 2.2,
+      "sfx": [
+        { "file": "audio/sfx/flutter.wav", "at": 1.9 },
+        { "file": "audio/sfx/hit.wav", "at": 2.6 },
+        { "file": "audio/sfx/hit.wav", "at": 3.4 },
+        { "file": "audio/sfx/boing.wav", "at": 4.1 }
+      ],
+      "lines": [ { "who": "worker", "text": "โอ๊ย! โอ๊ย โอ๊ย โอ๊ย!" } ] }
+  ]
+}

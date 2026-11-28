@@ -57,7 +57,7 @@ and a synthesized SFX set into the project. Register each film as a `<Compositio
 | `character-2d` | stickman and vector figures, gaits, pose presets, blink, talk | `lib/characters`, `lib/pose` | `character-design.md` §7, §11–12 |
 | `handmade` | hand-drawn ink, dry brush, paper, washes, turning head, motif, cuts on bars | `lib/ink`, `lib/head`, `lib/motif`, `lib/meter` | `handmade.md` |
 | `parallax` | 2.5D layered worlds and camera | `lib/parallax` | `storyboard.md` §3 |
-| `toon` | cel-shaded 3D characters with ink outlines, sets, Thai signs, orbit camera | `lib/toon`, `lib/three` | `toon-story.md`, `toon-characters.md` |
+| `toon` | cel-shaded 3D characters with ink outlines, sets, Thai signs, orbit camera, scene props (books, desks, laptops, cabinets, plants, shelves, window walls, ceiling lights) | `lib/toon`, `lib/three`, `lib/props` | `toon-story.md`, `toon-characters.md` |
 | `3d` | Three.js stage, camera rig, lights, environments | `lib/three` | header of `lib/three.tsx` |
 | `refchar` | an original character drawn from a reference image | `lib/refchar`, `scripts/charref.py` | `character-from-reference.md` |
 | `look` | watercolour, thin ink + wash, gouache, pencil, crayon, cut-out, manga, comic, vintage; a style measured from a reference image | `lib/look`, `scripts/styleref.py` | `looks.md` |
@@ -73,7 +73,7 @@ space, real light or turning bodies. Do not mix 2D and 3D characters in one film
 
 Examples (`forge.py init <project> --example <name>`): `life-time` (flat 2D story, 16:9), `zombie-id` (3D toon
 episode, 9:16), `paper-plane` (hand-drawn, cut to music), `zombie-biology` (stickman explainer), `ref-character`
-(reference-image character), `apocalypse-observer` (3D atmosphere), `cutout-lab` (a character cut from generated parts sheets, three views, in a generated park), `style-lab` (every look on one scene, the ink +
+(reference-image character), `apocalypse-observer` (3D atmosphere), `office-shift` (3D toon office interior with full props, daylight window wall, a toppling book-stack gag), `cutout-lab` (a character cut from generated parts sheets, three views, in a generated park), `style-lab` (every look on one scene, the ink +
 watercolour cast sheet, anime turnarounds, poses and shots). Read the closest one before writing a new film. Examples
 with music get a synthesized stand-in track at init; replace it with `find-music.py` (section 6).
 

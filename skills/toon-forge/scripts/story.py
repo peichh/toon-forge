@@ -88,6 +88,9 @@ def cmd_build(a):
     for s in tl["scenes"]: print(f"  {s['id']:<14} {s['from'] / fps:6.1f}s +{s['dur'] / fps:.1f}s")
 
 
+def esc(v): return __import__("html").escape(str(v), quote=True)
+
+
 def cmd_openfilm(a):
     """Rendered scenes (out/scenes/<comp>/) + timeline audio -> an OpenFilm project: film.html + assets/."""
     P = os.path.abspath(a.project); sbp = os.path.abspath(a.storyboard)
@@ -110,7 +113,7 @@ def cmd_openfilm(a):
         sc = next(x for x in tl["scenes"] if x["id"] == s["id"])
         cues = [((l["from"] - sc["from"]) / fps, (l["from"] + l["dur"] - sc["from"]) / fps, l["text"]) for l in tl["lines"] if l["scene"] == s["id"]]
         if cues: open(os.path.join(out, dst[:-4] + ".vtt"), "w", encoding="utf-8").write(vtt(cues))
-        shots.append(f'  <video src="{dst}#t=0,{s["dur"] / fps:.3f}" at="{sc["from"] / fps:.3f}" id="{s["id"]}"></video>')
+        shots.append(f'  <video src="{esc(dst)}#t=0,{s["dur"] / fps:.3f}" at="{sc["from"] / fps:.3f}" id="{esc(s["id"])}"></video>')
     def put(sub, f):  # the path under public/ names the asset, so two files with one basename stay apart
         rel = re.sub(rf"^(audio/)?({sub}/)?", "", os.path.normpath(f).replace("\\", "/").lstrip("./"))
         dst = f"assets/{sub}/" + re.sub(r"[/\s#?%&\"'<>]+", "-", rel)  # the name goes into a URL

@@ -14,11 +14,16 @@ N = 360
 
 
 def load(path, n=N):
-    r = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", path, "-frames:v", "1", "-vf", f"scale={n}:{n}:force_original_aspect_ratio=decrease,format=rgb24", "-f", "image2pipe", "-vcodec", "ppm", "-"], capture_output=True)
-    if r.returncode or not r.stdout: sys.exit(f"cannot read {path}: {r.stderr.decode()[-300:]}")
-    head = r.stdout.split(b"\n", 3)
-    w, h = map(int, head[1].split())
-    return np.frombuffer(head[3], np.uint8, w * h * 3).reshape(h, w, 3).astype(np.float32) / 255
+    """RGB over white plus the alpha channel: (h, w, 4). Transparent padding is not part of the picture."""
+    r = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", path, "-frames:v", "1", "-vf", f"scale={n}:{n}:force_original_aspect_ratio=decrease,format=rgba", "-f", "rawvideo", "-pix_fmt", "rgba", "-"], capture_output=True)
+    p = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0", path], capture_output=True, text=True)
+    if r.returncode or not r.stdout or p.returncode: sys.exit(f"cannot read {path}: {r.stderr.decode()[-300:]}")
+    sw, sh = map(int, p.stdout.strip().split(",")[:2]); k = n / max(sw, sh)
+    px = np.frombuffer(r.stdout, np.uint8).astype(np.float32) / 255
+    w = next((c for c in {round(sw * k), int(sw * k), int(sw * k) + 1} if c > 0 and px.size % (c * 4) == 0 and abs(px.size // (c * 4) - sh * k) <= 1), None)
+    if w is None: sys.exit(f"cannot read {path}: unexpected frame size")
+    x = px.reshape(-1, w, 4); a = x[..., 3:]
+    return np.concatenate([x[..., :3] * a + (1 - a), a], -1)
 
 
 def hexof(c): return "#%02X%02X%02X" % tuple(int(round(float(v) * 255)) for v in np.clip(c, 0, 1))
@@ -35,6 +40,11 @@ def erode(m):
     for dy in range(3):
         for dx in range(3): out &= p[dy:dy + m.shape[0], dx:dx + m.shape[1]]
     return out
+def dilate(m):
+    p = np.pad(m, 1, constant_values=False); out = m.copy()
+    for dy in range(3):
+        for dx in range(3): out |= p[dy:dy + m.shape[0], dx:dx + m.shape[1]]
+    return out
 
 
 def kmeans(px, k=8, it=14, seed=1):
@@ -47,23 +57,26 @@ def kmeans(px, k=8, it=14, seed=1):
 
 
 def measure(imgs):
-    L = np.concatenate([lum(x).ravel() for x in imgs]); S = np.concatenate([sat(x).ravel() for x in imgs])
+    vis = [x[..., 3] > 0.5 for x in imgs]; imgs = [x[..., :3] for x in imgs]
+    if not any(v.any() for v in vis): sys.exit("the reference is fully transparent")
+    px = np.concatenate([x[v] for x, v in zip(imgs, vis)])
+    L = lum(px); S = sat(px)
     flat, soft, edge, tex, line_share, line_w, line_px, bright = [], [], [], [], [], [], [], []
-    for x in imgs:
+    for x, v in zip(imgs, vis):
+        if not v.any(): continue
         l = lum(x)
         gy, gx = np.gradient(box(l)); g = np.hypot(gx, gy)
         e = g > 0.06
-        flat.append(float((g < 0.004).mean())); soft.append(float(((g >= 0.004) & (g < 0.03)).mean())); edge.append(float(e.mean()))
-        calm = ~(box(e.astype(np.float32), 2) > 0)  # away from any edge: what is left is paper, grain and brush texture
+        flat.append(float((g < 0.004)[v].mean())); soft.append(float(((g >= 0.004) & (g < 0.03))[v].mean())); edge.append(float(e[v].mean()))
+        calm = v & ~(box(e.astype(np.float32), 2) > 0)  # away from any edge: what is left is paper, grain and brush texture
         tex.append(float(np.abs(l - box(l))[calm].mean()) if calm.any() else 0.0)
-        dark = l < min(0.38, float(np.percentile(l, 4)) + 0.16)
-        thin = dark & ~erode(erode(dark))  # dark shapes at most ~4 px wide at this size: drawn lines, not dark areas
-        line_share.append(float(thin.mean()))
-        runs = np.diff(np.flatnonzero(np.diff(np.pad(thin, ((0, 0), (1, 1))).astype(np.int8), axis=1).ravel() != 0))[::2]
-        line_w.append(float(np.median(runs)) if len(runs) else 0.0)
+        dark = v & (l < min(0.38, float(np.percentile(l[v], 4)) + 0.16))
+        thin = dark & ~dilate(dilate(erode(erode(dark))))  # dark shapes at most ~4 px wide at this size: drawn lines, not the rim of dark areas
+        line_share.append(float(thin.sum() / v.sum()))
+        t = np.pad(thin, 1); sides = int((t[1:] != t[:-1]).sum() + (t[:, 1:] != t[:, :-1]).sum())
+        line_w.append(2 * float(thin.sum()) / sides if sides else 0.0)  # area / half the outline: the stroke width whichever way it runs
         if thin.any(): line_px.append(x[thin])
-        bright.append(float((l > 0.93).mean()))
-    px = np.concatenate([x.reshape(-1, 3) for x in imgs])
+        bright.append(float((l > 0.93)[v].mean()))
     c, share = kmeans(px)
     order = np.argsort(-share); pal = [{"hex": hexof(c[j]), "share": round(float(share[j]), 3), "lum": round(float(lum(c[j])), 3), "sat": round(float(sat(c[j])), 3)} for j in order if share[j] > 0.005]
     mean = px.mean(0)

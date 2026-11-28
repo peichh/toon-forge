@@ -10,6 +10,7 @@ import { StoryTimeline, Subtitles, StoryAudio, mouthOf } from '../lib/story';
 import { breathe, pose, posesAt } from '../lib/pose';
 import { useThaiFont } from '../lib/typography';
 import { Vignette } from '../lib/atmosphere';
+import { FilmFinish } from '../lib/fx';
 import timeline from './timeline.json';
 import script from './script.json';
 
@@ -73,8 +74,7 @@ export const OfficeInterior: React.FC<{ children?: React.ReactNode; shafts?: boo
     <CeilingPanel position={[-1.1, 3.295, -0.9]} light glow={0.85} />
     <CeilingPanel position={[1.5, 3.295, 0.6]} glow={0.85} />
     {shafts && <>
-      <LightShaft position={[-1.6, 2.95, -3.05]} rotation={[R(6), R(-16), 0]} width={2.1} opacity={0.12} />
-      <LightShaft position={[0.7, 2.95, -3.05]} rotation={[R(6), R(-16), 0]} width={1.4} opacity={0.09} />
+
       <SunPatch position={[-0.2, 0.006, -0.5]} size={[3.2, 4.2]} opacity={0.17} rotation={[0, R(-18), 0]} />
     </>}
     <OfficeDesk w={1.75} position={DESK} color="#7A5343" top="#A0715B" />
@@ -193,6 +193,7 @@ export const OfficeShift: React.FC<{ subs?: boolean }> = ({ subs = true }) => {
       {T.scenes.map((s) => <Sequence key={s.id} from={s.from} durationInFrames={s.dur}><Shot id={s.id} start={s.from} dur={s.dur} font={font} /></Sequence>)}
       <Subtitles tl={T} family={font} show={subs} names={script.cast} bottom={230} size={56} />
       <StoryAudio tl={T} />
+      <FilmFinish vignette={0.32} grain={0.055} />
     </AbsoluteFill>
   );
 };

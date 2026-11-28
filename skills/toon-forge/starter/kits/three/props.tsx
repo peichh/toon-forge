@@ -274,30 +274,52 @@ export const CeilingPanel: React.FC<{ position?: V3; rotation?: V3; size?: [numb
 export const CityBackdrop: React.FC<{ seed?: number; width?: number; position?: V3; rotation?: V3; day?: boolean; sky?: [string, string] }> =
   ({ seed = 8, width = 30, position = [0, 0, 0], rotation, day = true, sky = ['#A8D4EE', '#D8EFE8'] }) => {
     const skyTex = g(`skytex`, () => new THREE.PlaneGeometry(1, 1));
+    const hazeBase = day ? [0xA3, 0xB7, 0xC9] : [0x1A, 0x27, 0x40];
+    // far layer: a dense unbroken row of hazy silhouettes so no raw sky stripe shows between near towers
+    const far = [...Array(26)].map((_, i) => {
+      const bw = 1.1 + rand(seed + 3, i) * 1.6, bh = 3 + rand(seed + 3, i + 30) * 5.5;
+      const x = -width / 2 - 2 + (i / 25) * (width + 4) + (rand(seed + 3, i + 50) - 0.5) * 0.8;
+      const v = (rand(seed + 3, i + 70) - 0.5) * 14;
+      const col = `rgb(${Math.round(hazeBase[0] + v)},${Math.round(hazeBase[1] + v)},${Math.round(hazeBase[2] + v)})`;
+      return { bw, bh, x, col };
+    });
+    const near = [...Array(11)].map((_, i) => {
+      const bw = 1.8 + rand(seed, i) * 1.9, bh = 4 + rand(seed, i + 20) * 5.5;
+      const x = -width / 2 - 1 + (i / 10) * (width + 2) + (rand(seed, i + 40) - 0.5) * 1.2;
+      const z = -1.5 + rand(seed, i + 60) * 1.0, col = ['#6E86A0', '#5B748C', '#7E99B2', '#4E6880', '#647C94'][i % 5];
+      const setback = rand(seed, i + 71) < 0.45, antenna = rand(seed, i + 91) < 0.35;
+      return { bw, bh, x, z, col, setback, antenna };
+    });
     return (
       <group position={position} rotation={rotation}>
-        <mesh position={[0, 8, -2.5]} geometry={skyTex} scale={[width * 1.6, 22, 1]}>
+        <mesh position={[0, 8, -2.6]} geometry={skyTex} scale={[width * 1.6, 22, 1]}>
           <meshBasicMaterial color={day ? sky[0] : '#131C33'} toneMapped={false} />
         </mesh>
-        <mesh position={[0, 3.2, -2.45]} geometry={skyTex} scale={[width * 1.6, 8, 1]}>
+        <mesh position={[0, 3.2, -2.55]} geometry={skyTex} scale={[width * 1.6, 8, 1]}>
           <meshBasicMaterial color={day ? sky[1] : '#1C2947'} toneMapped={false} transparent opacity={0.85} />
         </mesh>
-        {[...Array(16)].map((_, i) => {
-          const bw = 1.7 + rand(seed, i) * 2.0, bh = 3.5 + rand(seed, i + 20) * 6, x = -width / 2 + (i / 10) * width + (rand(seed, i + 40) - 0.5) * 1.5;
-          const z = -1.6 + rand(seed, i + 60) * 1.2, col = ['#6E86A0', '#5B748C', '#7E99B2', '#4E6880'][i % 4];
-          return (
-            <group key={i} position={[x, 0, z]}>
-              <mesh geometry={g(`cbd`, () => new THREE.BoxGeometry(1, 1, 1))} position={[0, bh / 2, 0]} scale={[bw, bh, bw * 0.8]}><meshBasicMaterial color={col} /></mesh>
-              {[...Array(Math.floor(bh / 1.1))].map((_, r) => [...Array(Math.max(2, Math.floor(bw / 0.55)))].map((_, c) => (
-                rand(seed + i, r * 13 + c) < (day ? 0.75 : 0.45)
-                  ? <mesh key={`${r}-${c}`} geometry={g(`cw`, () => new THREE.PlaneGeometry(0.2, 0.3))} position={[-bw / 2 + 0.35 + c * 0.55, 0.9 + r * 1.1, bw * 0.4 + 0.006]}>
-                    <meshBasicMaterial color={day ? '#D9E8F0' : '#FFD98A'} toneMapped={false} transparent opacity={day ? 0.35 : 0.9} />
-                  </mesh>
-                  : null
-              )))}
-            </group>
-          );
-        })}
+        <mesh position={[0, 5.2, -2.45]} geometry={skyTex} scale={[width * 1.6, 10.5, 1]}>
+          <meshBasicMaterial color={day ? '#93A9BE' : '#16223A'} toneMapped={false} />
+        </mesh>
+        {far.map((t, i) => (
+          <mesh key={`f${i}`} geometry={g(`cbd`, () => new THREE.BoxGeometry(1, 1, 1))} position={[t.x, t.bh / 2, -2.3]} scale={[t.bw, t.bh, t.bw * 0.7]}>
+            <meshBasicMaterial color={t.col} />
+          </mesh>
+        ))}
+        {near.map((t, i) => (
+          <group key={`n${i}`} position={[t.x, 0, t.z]}>
+            <mesh geometry={g(`cbd`, () => new THREE.BoxGeometry(1, 1, 1))} position={[0, t.bh / 2, 0]} scale={[t.bw, t.bh, t.bw * 0.8]}><meshBasicMaterial color={t.col} /></mesh>
+            {t.setback && <mesh geometry={g(`cbd`, () => new THREE.BoxGeometry(1, 1, 1))} position={[0, t.bh + t.bw * 0.28, 0]} scale={[t.bw * 0.55, t.bw * 0.56, t.bw * 0.55]}><meshBasicMaterial color={t.col} /></mesh>}
+            {t.antenna && <mesh geometry={g(`cant`, () => new THREE.CylinderGeometry(0.015, 0.03, 1, 4))} position={[t.bw * 0.18, t.bh + (t.setback ? t.bw * 0.56 : 0) + 0.5, 0]}><meshBasicMaterial color="#3A4A5C" /></mesh>}
+            {[...Array(Math.floor(t.bh / 0.85))].map((_, r) => [...Array(Math.max(2, Math.floor(t.bw / 0.42)))].map((_, c) => (
+              rand(seed + i, r * 13 + c) < (day ? 0.8 : 0.45)
+                ? <mesh key={`${r}-${c}`} geometry={g(`cw`, () => new THREE.PlaneGeometry(0.16, 0.24))} position={[-t.bw / 2 + 0.28 + c * 0.42, 0.7 + r * 0.85, t.bw * 0.4 + 0.006]}>
+                  <meshBasicMaterial color={day ? '#C8D9E4' : '#FFD98A'} toneMapped={false} transparent opacity={day ? 0.5 : 0.9} />
+                </mesh>
+                : null
+            )))}
+          </group>
+        ))}
       </group>
     );
   };

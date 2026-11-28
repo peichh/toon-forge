@@ -140,9 +140,11 @@ export const ToonCharacter: React.FC<CharProps> = ({ look: L, pose: P = REST, po
   const eyeZ = Math.sqrt(Math.max(0, hr * hr - eyeX * eyeX - eyeY * eyeY)) * 0.94 - (L.eyes === 'bulge' ? 0 : eyeR * 0.25);
   const browRot = { neutral: 0, angry: -0.38, sad: 0.32, up: 0.08 }[face.brow ?? 'neutral'];
   const browLift = face.brow === 'up' ? eyeR * 0.6 : 0;
+  const lidDrop = eyeR * (1.7 - blink * 2.2); // blink 0: lid hidden above the eye inside the head; blink 1: fully covered
   const eye = (s: number) => (
-    <group position={[s * eyeX, eyeY, eyeZ]} scale={[1, Math.max(0.08, 1 - blink), 1]}>
+    <group position={[s * eyeX, eyeY, eyeZ]} scale={[1, Math.max(0.3, 1 - blink * 0.35), 1]}>
       <Part geo={sphere(eyeR)} color={L.eyes === 'bulge' ? '#F3F0C6' : '#FFFFFF'} ol={0.012} scale={L.eyes === 'bulge' ? 1 : big ? [0.92, 1.22, 0.6] : [1, 1.15, 0.6]} />
+      {blink > 0.01 && <Part geo={sphere(eyeR * 1.04)} color={skin} ol={0} position={[0, lidDrop, eyeR * 0.18]} scale={L.eyes === 'bulge' ? [1, 1, 0.8] : [0.95, 1.05, 0.5]} />}
       {big ? (
         <group position={[gz[0] * eyeR * 0.25, gz[1] * eyeR * 0.25 - eyeR * 0.06, eyeR * 0.36]}>
           <Part geo={sphere(eyeR * 0.74)} color={L.iris ?? '#5A3A2A'} ol={0} scale={[0.92, 1.2, 0.42]} />

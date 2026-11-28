@@ -58,6 +58,8 @@ outlines as the characters. Example: `examples/office-shift` (a clerk drowning i
 - **Ink rule**: `ol=0` on large thin panels (table tops, cabinet sides, wall pieces). The inverted-hull outline
   covers thin solids in black at grazing angles with the software rasteriser; ink belongs on compact objects.
 
+Film finish: drop `<FilmFinish/>` (lib/fx) once at the composition root for vignette + grain + lens falloff. Do NOT add @react-three/postprocessing: the composer renders black in headless software WebGL.
+
 Daylight interior recipe (what office-shift does): key light inside the room from a high front side, one warm
 directional from the window direction for the sun feel, a cool frontal fill so faces never go black, `WindowWall`
 parts must not cast shadows (`shadow={false}` is built in) or the room behind them goes dark.

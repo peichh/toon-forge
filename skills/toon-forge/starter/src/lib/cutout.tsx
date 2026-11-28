@@ -67,7 +67,9 @@ export const cutoutLayout = (rig: CutRig, pose: Partial<FlatPose> = {}) => {
     out['foot' + S] = mul(mul(tr(ankle[0], ankle[1]), rot(side ? (kt - ht) * 0.45 : 0)), tr(-R['foot' + S].pivot[0], -R['foot' + S].pivot[1]));
   }
   const headTop = at(out.head, [R.head.w / 2, 0]);
-  return { m: out, hands, raised, hipY, unit, restHeight: leg0 + Math.hypot(...sub(hipMid, T.neck!)) + R.head.pivot[1], headTop };
+  // stride: how far the body moves in one flatStride cycle so the planted foot stays put (the ankle swings on thigh + shin, not on the whole leg)
+  const stride = (FLAT_STRIDE * Math.max(len('thighL') + len('shinL'), len('thighR') + len('shinR'))) / FLAT_LEG;
+  return { m: out, hands, raised, hipY, unit, stride, restHeight: leg0 + Math.hypot(...sub(hipMid, T.neck!)) + R.head.pivot[1], headTop };
 };
 
 /** Loads the rig's pictures before the frame is drawn. */

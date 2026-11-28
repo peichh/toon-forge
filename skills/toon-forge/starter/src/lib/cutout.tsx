@@ -4,6 +4,8 @@
 //   import rig from './boy.rig.json';   <CutoutPuppet rig={rig as CutRig} x={540} y={1500} height={900} pose={flatPose('wave')} />
 // (x, y) is the ground point between the feet. A rig is one view: 'front' (legs foreshorten when they bend) or 'side'
 // (legs swing). Use `flip` to face the other way and `swap` to show another drawing of a part (headBlink, headTalk).
+// <CutoutActor rigs={{ front, side, back }} pose={{ ...flatStride(t), yaw }} /> picks the view from pose.yaw (0 front,
+// 1 side, 2 back; dir=-1 faces left) and squeezes the figure as it passes from one view to the next.
 import React from 'react';
 import { cancelRender, continueRender, delayRender, staticFile } from 'remotion';
 import { FLAT_LEG, FLAT_REST, FlatPose, flatPlant } from './flat';
@@ -47,12 +49,14 @@ export const cutoutLayout = (rig: CutRig, pose: Partial<FlatPose> = {}) => {
     out[name] = mul(m, tr(-R[name].pivot[0], -R[name].pivot[1])); return out[name];
   };
   out.head = place(body, T.neck!, 'head', p.head * 0.9);
-  const hands: Record<string, P> = {};
+  const hands: Record<string, P> = {}, raised: Record<string, boolean> = {};
   for (const [S, s, sh, el] of [['L', -1, p.shL, p.elL], ['R', 1, p.shR, p.elR]] as const) {
-    const up = place(body, T[`shoulder${S}`]!, 'armUpper' + S, -s * sh);
-    const fore = place(up, R['armUpper' + S].end!, 'forearm' + S, -s * el);
+    // side view: both arms swing toward where the body faces (+x)
+    const up = place(body, T[`shoulder${S}`]!, 'armUpper' + S, side ? -sh : -s * sh);
+    const fore = place(up, R['armUpper' + S].end!, 'forearm' + S, side ? -el : -s * el);
     const hand = place(fore, R['forearm' + S].end!, 'hand' + S, 0);
     hands[S] = at(hand, [R['hand' + S].pivot[0], R['hand' + S].h * 0.6]);
+    const e = sub(at(fore, R['forearm' + S].end!), at(fore, R['forearm' + S].pivot)); raised[S] = e[1] < -0.25 * Math.hypot(e[0], e[1]);
   }
   for (const [S, s, h, k, lift] of [['L', -1, p.hipL, p.kneeL, p.legL], ['R', 1, p.hipR, p.kneeR, p.legR]] as const) {
     const hip = at(body, T[`hip${S}`]!), root = tr(hip[0] + s * p.spread * 0.5 * unit, hip[1]);
@@ -63,7 +67,7 @@ export const cutoutLayout = (rig: CutRig, pose: Partial<FlatPose> = {}) => {
     out['foot' + S] = mul(mul(tr(ankle[0], ankle[1]), rot(side ? (kt - ht) * 0.45 : 0)), tr(-R['foot' + S].pivot[0], -R['foot' + S].pivot[1]));
   }
   const headTop = at(out.head, [R.head.w / 2, 0]);
-  return { m: out, hands, hipY, unit, restHeight: leg0 + Math.hypot(...sub(hipMid, T.neck!)) + R.head.pivot[1], headTop };
+  return { m: out, hands, raised, hipY, unit, restHeight: leg0 + Math.hypot(...sub(hipMid, T.neck!)) + R.head.pivot[1], headTop };
 };
 
 /** Loads the rig's pictures before the frame is drawn. */
@@ -88,7 +92,10 @@ export const CutoutPuppet: React.FC<{
 }> = ({ rig, x, y, height = 800, pose, flip, opacity = 1, swap = {}, shadow = 0.18, props }) => {
   const p = { ...FLAT_REST, ...pose }, L = cutoutLayout(rig, p), k = height / L.restHeight;
   const order = rig.order ?? (rig.view === 'side' ? CUT_ORDER : CUT_ORDER_FRONT);
-  const shown = order.map((n) => [n, swap[n] && rig.parts[swap[n]!] ? swap[n]! : n] as const);
+  // a hand held up shows its palm when the rig has one (handLPalm, handRPalm); `swap` still wins
+  const pick = (n: string) => (swap[n] && rig.parts[swap[n]!] ? swap[n]! : (n === 'handL' || n === 'handR') && !(n in swap) && L.raised[n.slice(4)] && rig.parts[n + 'Palm'] ? n + 'Palm' : n);
+  const shown = order.map((n) => [n, pick(n)] as const);
+  const far = rig.view === 'side' ? /L$/ : null; // side view: the far arm and leg sit in shade
   useCutImages(rig, Object.keys(rig.parts).filter((n) => rig.parts[n].src || rig.parts[n].file));
   const w = rig.parts.torso.w * 1.5 * (1 - Math.min(0.6, (p.air * L.unit) / (L.restHeight * 0.8)));
   const world = (q: P): P => [x + (flip ? -1 : 1) * q[0] * k, y + q[1] * k];
@@ -99,12 +106,31 @@ export const CutoutPuppet: React.FC<{
         <g transform={`rotate(${p.roll} 0 ${L.hipY})`}>
           {shown.map(([slot, name]) => {
             const q = rig.parts[name], base = rig.parts[slot], m = mul(L.m[slot], tr(base.pivot[0] - q.pivot[0], base.pivot[1] - q.pivot[1]));
-            return <image key={slot} href={cutSrc(rig, name)} width={q.w} height={q.h} transform={`matrix(${m.map((v) => v.toFixed(4)).join(' ')})`} preserveAspectRatio="none" />;
+            return <image key={slot} href={cutSrc(rig, name)} width={q.w} height={q.h} style={far && far.test(slot) ? { filter: 'brightness(0.84)' } : undefined} transform={`matrix(${m.map((v) => v.toFixed(4)).join(' ')})`} preserveAspectRatio="none" />;
           })}
         </g>
       </g>
       {props?.L ? props.L(world(L.hands.L)) : null}
       {props?.R ? props.R(world(L.hands.R)) : null}
+    </g>
+  );
+};
+
+export type CutRigs = { front: CutRig; side?: CutRig; back?: CutRig };
+/** Which drawing set a yaw shows, and how far (0..1) the figure is squeezed while it passes to the next one. */
+export const cutView = (yaw: number) => {
+  const y = Math.max(0, Math.min(2, Math.abs(yaw))), view = y < 0.5 ? 'front' : y <= 1.5 ? 'side' : 'back';
+  return { view, squeeze: Math.max(0, 1 - Math.min(Math.abs(y - 0.5), Math.abs(y - 1.5)) / 0.3) } as const;
+};
+/** One character with several views. Face and hand variants are named per view in `swap` like on CutoutPuppet;
+ * names a view's rig does not have are ignored, so one swap object serves every view. */
+export const CutoutActor: React.FC<Omit<React.ComponentProps<typeof CutoutPuppet>, 'rig' | 'flip'> & { rigs: CutRigs; dir?: 1 | -1 }> = ({ rigs, dir = 1, pose, x, y, ...rest }) => {
+  const { view, squeeze } = cutView(pose?.yaw ?? 0), rig = rigs[view] ?? rigs.front, k = 1 - 0.3 * squeeze;
+  // seen from behind, the arm and leg that were on screen left are on screen right
+  const q = pose && view === 'back' && rigs.back ? { ...pose, shL: pose.shR, shR: pose.shL, elL: pose.elR, elR: pose.elL, legL: pose.legR, legR: pose.legL, hipL: pose.hipR, hipR: pose.hipL, kneeL: pose.kneeR, kneeR: pose.kneeL, lean: -(pose.lean ?? 0), head: -(pose.head ?? 0) } : pose;
+  return (
+    <g transform={`translate(${x} 0) scale(${k} 1) translate(${-x} 0)`}>
+      <CutoutPuppet rig={rig} x={x} y={y} pose={q} flip={dir < 0} {...rest} />
     </g>
   );
 };

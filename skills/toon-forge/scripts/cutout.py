@@ -140,7 +140,8 @@ def cmd_check(a):
         print(f"  {'line colour':<18}{A['line']['color']:>8}{B['line']['color']:>8}   {'ok' if not has or ld <= 70 else 'line colour differs'}")
         if has and ld > 70: bad.append("style: line colour differs from the reference")
         for p in miss:  # a small colour may belong to something the sheet rightly leaves out (a bag, another view); a large one is the character
-            (bad if p["share"] > 0.15 else warn).append(f"style: reference colour {p['hex']} ({p['share'] * 100:.0f}%) is not in the sheet" + ("" if p["share"] > 0.15 else ": check what it belongs to"))
+            big = p["share"] > 0.15 and not a.partial  # a sheet of heads or hands rightly has none of the clothes
+            (bad if big else warn).append(f"style: reference colour {p['hex']} ({p['share'] * 100:.0f}%) is not in the sheet" + ("" if big else ": check what it belongs to"))
         print("  Then look at both pictures yourself: face, proportions and details are not measured.")
     for w in warn: print("WARN", w)
     for b in bad: print("FAIL", b)

@@ -14,7 +14,7 @@ type P = [number, number];
 export type CutPart = { w: number; h: number; pivot: P; file?: string; src?: string; end?: P; neck?: P; shoulderL?: P; shoulderR?: P; hipL?: P; hipR?: P };
 export type CutRig = { view?: 'front' | 'side'; base?: string; parts: Record<string, CutPart>; order?: string[] };
 /** Back to front. Put a name earlier to send that part behind. */
-export const CUT_ORDER = ['footL', 'thighL', 'shinL', 'footR', 'thighR', 'shinR', 'handL', 'armUpperL', 'forearmL', 'torso', 'head', 'handR', 'armUpperR', 'forearmR'];
+export const CUT_ORDER = ['footL', 'thighL', 'shinL', 'footR', 'thighR', 'shinR', 'handL', 'armUpperL', 'forearmL', 'head', 'torso', 'handR', 'armUpperR', 'forearmR']; // side: the neck goes down inside the collar
 const CUT_ORDER_FRONT = ['footL', 'footR', 'thighL', 'shinL', 'thighR', 'shinR', 'torso', 'head', 'handL', 'armUpperL', 'forearmL', 'handR', 'armUpperR', 'forearmR'];
 
 type M = [number, number, number, number, number, number]; // a b c d e f: x' = a x + c y + e

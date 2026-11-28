@@ -222,7 +222,8 @@ def cmd_rig(a):
         (tx, tw), (bx, bw) = ends(im[..., 3]); r1 = lambda v: round(float(v), 1); part = {"w": w, "h": h}
         if name == "torso" and a.view == "side":  # both arms hang from one shoulder, both legs from one hip
             sh, hp = [r1(w * 0.52), r1(h * 0.27)], [r1(bx), r1(h * 0.88)]
-            part.update(pivot=[r1(w / 2), r1(h * 0.9)], neck=[r1(tx), r1(h * 0.13)], shoulderL=sh, shoulderR=sh, hipL=hp, hipR=hp)
+            # the neck stands on the shoulder, not on the top of the piece (that is a hood or the back of a collar); the head is drawn behind the torso
+            part.update(pivot=[r1(w / 2), r1(h * 0.9)], neck=[r1(w * 0.55), r1(h * 0.08)], shoulderL=sh, shoulderR=sh, hipL=hp, hipR=hp)
         elif name == "torso":
             part.update(pivot=[r1(w / 2), r1(h * 0.9)], neck=[r1(tx), r1(h * 0.13)], shoulderL=[r1(w * 0.17), r1(h * 0.24)], shoulderR=[r1(w * 0.83), r1(h * 0.24)], hipL=[r1(w * 0.33), r1(h * 0.88)], hipR=[r1(w * 0.67), r1(h * 0.88)])
         elif name.startswith("head"): part.update(pivot=[r1(bx), r1(h - bw * 0.25)])

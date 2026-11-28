@@ -139,7 +139,7 @@ def cmd_init(a):
         _, imp, comp, fams, synth, music = EXAMPLES[e]
         track = os.path.join(P, "public", "audio", music) if music else None
         if track and not os.path.exists(track):  # a synthesized stand-in so the example builds and renders at once
-            tmp = os.path.join(P, "out", "bed"); bed = os.path.join(tmp, "bed.wav")
+            tmp = __import__("tempfile").mkdtemp(prefix="toon-forge-bed-"); bed = os.path.join(tmp, "bed.wav")
             run(["bash", os.path.join(SKILL, "scripts", "synth-sfx.sh"), tmp, "96", "8"])
             r = run(["ffmpeg", "-loglevel", "error", "-y", "-stream_loop", "5", "-i", bed, track])
             shutil.rmtree(tmp, ignore_errors=True)

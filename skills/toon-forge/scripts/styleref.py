@@ -15,14 +15,11 @@ N = 360
 
 def load(path, n=N):
     """RGB over white plus the alpha channel: (h, w, 4). Transparent padding is not part of the picture."""
-    r = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", path, "-frames:v", "1", "-vf", f"scale={n}:{n}:force_original_aspect_ratio=decrease,format=rgba", "-f", "rawvideo", "-pix_fmt", "rgba", "-"], capture_output=True)
-    p = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0", path], capture_output=True, text=True)
-    if r.returncode or not r.stdout or p.returncode: sys.exit(f"cannot read {path}: {r.stderr.decode()[-300:]}")
-    sw, sh = map(int, p.stdout.strip().split(",")[:2]); k = n / max(sw, sh)
-    px = np.frombuffer(r.stdout, np.uint8).astype(np.float32) / 255
-    w = next((c for c in {round(sw * k), int(sw * k), int(sw * k) + 1} if c > 0 and px.size % (c * 4) == 0 and abs(px.size // (c * 4) - sh * k) <= 1), None)
-    if w is None: sys.exit(f"cannot read {path}: unexpected frame size")
-    x = px.reshape(-1, w, 4); a = x[..., 3:]
+    r = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", path, "-frames:v", "1", "-vf", f"scale={n}:{n}:force_original_aspect_ratio=decrease,format=rgba", "-f", "image2pipe", "-vcodec", "pam", "-"], capture_output=True)
+    head, sep, body = r.stdout.partition(b"ENDHDR\n")
+    if r.returncode or not sep: sys.exit(f"cannot read {path}: {r.stderr.decode()[-300:]}")
+    f = dict(l.split(None, 1) for l in head.decode().splitlines()[1:] if " " in l); w, h = int(f["WIDTH"]), int(f["HEIGHT"])
+    x = np.frombuffer(body, np.uint8, w * h * 4).reshape(h, w, 4).astype(np.float32) / 255; a = x[..., 3:]
     return np.concatenate([x[..., :3] * a + (1 - a), a], -1)
 
 

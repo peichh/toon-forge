@@ -6,7 +6,7 @@
 import React from 'react';
 import { AbsoluteFill, Img, interpolate, useCurrentFrame, useVideoConfig } from 'remotion';
 import { CutoutActor, CutoutPuppet, CutRig, CutRigs, cutoutLayout } from '../lib/cutout';
-import { FLAT_STRIDE, FlatPose, flatIdle, flatJump, flatPose, flatStride, flatWalk, mixFlat } from '../lib/flat';
+import { FlatPose, flatIdle, flatJump, flatPose, flatStride, flatWalk, mixFlat } from '../lib/flat';
 import frontJson from './front.rig.json';
 import sideJson from './side.rig.json';
 import backJson from './back.rig.json';
@@ -44,7 +44,7 @@ const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
 export const CutoutScene: React.FC = () => {
   const f = useCurrentFrame(), { width, height } = useVideoConfig();
   const H = height * 0.6, ground = height * 0.88, side = cutoutLayout(rigs.side!);
-  const cycle = 26, step = (FLAT_STRIDE * side.unit * H) / side.restHeight; // px the body travels in one walk cycle
+  const cycle = 26, step = (side.stride * H) / side.restHeight; // px the body travels in one walk cycle
   // 0-96 walk in · 96-110 turn to camera · 110-180 wave · 180-250 talk and point · 250-292 jump · 292-312 turn away
   // · 312-350 look at the park · 350-362 turn to the side · 362-end walk off
   const stop = width * 0.42, inT = Math.min(f, 96), outT = Math.max(0, f - 362);

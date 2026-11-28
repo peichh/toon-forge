@@ -8,7 +8,7 @@
 // 1 side, 2 back; dir=-1 faces left) and squeezes the figure as it passes from one view to the next.
 import React from 'react';
 import { cancelRender, continueRender, delayRender, staticFile } from 'remotion';
-import { FLAT_LEG, FLAT_REST, FlatPose, flatPlant } from './flat';
+import { FLAT_LEG, FLAT_REST, FLAT_STRIDE, FlatPose, flatPlant } from './flat';
 
 type P = [number, number];
 export type CutPart = { w: number; h: number; pivot: P; file?: string; src?: string; end?: P; neck?: P; shoulderL?: P; shoulderR?: P; hipL?: P; hipR?: P };
@@ -127,7 +127,8 @@ export const cutView = (yaw: number) => {
 export const CutoutActor: React.FC<Omit<React.ComponentProps<typeof CutoutPuppet>, 'rig' | 'flip'> & { rigs: CutRigs; dir?: 1 | -1 }> = ({ rigs, dir = 1, pose, x, y, ...rest }) => {
   const { view, squeeze } = cutView(pose?.yaw ?? 0), rig = rigs[view] ?? rigs.front, k = 1 - 0.3 * squeeze;
   // seen from behind, the arm and leg that were on screen left are on screen right
-  const q = pose && view === 'back' && rigs.back ? { ...pose, shL: pose.shR, shR: pose.shL, elL: pose.elR, elR: pose.elL, legL: pose.legR, legR: pose.legL, hipL: pose.hipR, hipR: pose.hipL, kneeL: pose.kneeR, kneeR: pose.kneeL, lean: -(pose.lean ?? 0), head: -(pose.head ?? 0) } : pose;
+  const P = { ...FLAT_REST, ...pose };
+  const q = view === 'back' && rigs.back ? { ...P, shL: P.shR, shR: P.shL, elL: P.elR, elR: P.elL, legL: P.legR, legR: P.legL, hipL: P.hipR, hipR: P.hipL, kneeL: P.kneeR, kneeR: P.kneeL, lean: -P.lean, head: -P.head } : pose;
   return (
     <g transform={`translate(${x} 0) scale(${k} 1) translate(${-x} 0)`}>
       <CutoutPuppet rig={rig} x={x} y={y} pose={q} flip={dir < 0} {...rest} />

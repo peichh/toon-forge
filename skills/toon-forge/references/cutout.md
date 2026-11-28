@@ -109,7 +109,7 @@ Same `FlatPose` as `lib/flat`: `flatPose('wave')`, `flatStride` (side view walk)
 `flatIdle`, `mixFlat` between poses. `CutoutActor` picks the view from `pose.yaw`; `CutoutPuppet` draws one rig.
 `dir={-1}` faces left, `props` puts things in the hands, `rig.order` changes what is in front.
 
-- **Walk across the screen** in the side view: move x by `FLAT_STRIDE * layout.unit * height / layout.restHeight` per
+- **Walk across the screen** in the side view: move x by `layout.stride * height / layout.restHeight` per
   cycle (`layout = cutoutLayout(rigs.side)`), or the feet slide. The `cutout-lab` scene shows it.
 - **Turn** by animating yaw over 10 to 14 frames. The view changes at 0.5 and 1.5; the figure narrows as it passes, so
   the change reads as a turn. It is a swap between drawings, not a rotation: do not hold a yaw between views.

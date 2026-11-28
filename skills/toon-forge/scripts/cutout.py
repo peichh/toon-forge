@@ -129,7 +129,8 @@ def cmd_check(a):
                 ("soft shading", A["shading"]["soft"], B["shading"]["soft"], 0.15, "shading is flatter or softer than the reference"),
                 ("line share", A["line"]["share"], B["line"]["share"], None, "outlines are much heavier, lighter or missing")]
         for name, x, y, tol, why in rows:
-            ok = abs(y - x) <= tol if tol else max(x, y) < 0.012 or 1 / 2.2 <= (y + 1e-6) / (x + 1e-6) <= 2.2  # the share of line changes with how large the figure is drawn: only a factor of two means a different line print(f"  {name:<18}{x:>8.3f}{y:>8.3f}   {'ok' if ok else why}")
+            # the share of line changes with how large the figure is drawn: only a factor of two means a different line
+            ok = abs(y - x) <= tol if tol else max(x, y) < 0.012 or 1 / 2.2 <= (y + 1e-6) / (x + 1e-6) <= 2.2; print(f"  {name:<18}{x:>8.3f}{y:>8.3f}   {'ok' if ok else why}")
             if not ok: bad.append(f"style: {why}")
         ld = float(np.sqrt(((la - lb) ** 2).sum()))
         has = A["line"]["share"] > 0.012 and B["line"]["share"] > 0.012
@@ -194,9 +195,10 @@ def cmd_rig(a):
             imgs[name] = imgs[v[1:]][:, ::-1].copy()
     miss = [n for n in STD if n not in imgs]
     if miss: sys.exit("missing parts: " + " ".join(miss) + "   (a twin can be mirrored: footR=~footL)")
+    scratch = tempfile.mkdtemp(prefix="toon-forge-rig-")  # embedded pictures never touch <dir>: another rig may load its PNGs
     longest = max(max(im.shape[:2]) for im in imgs.values()); k = min(1.0, a.max / longest) if a.max else 1.0
     for name, im in imgs.items():
-        h, w = im.shape[:2]; f = f"{name}.png"; path = os.path.join(d, f); write(im, path)
+        h, w = im.shape[:2]; f = f"{name}.png"; path = os.path.join(scratch if a.embed else d, f); write(im, path)
         if k < 1:
             nw, nh = max(1, round(w * k)), max(1, round(h * k)); tmp = path + ".s.png"
             subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", path, "-vf", f"scale={nw}:{nh}:flags=lanczos", tmp], check=True); os.replace(tmp, path); im = read(path); h, w = im.shape[:2]
@@ -209,7 +211,6 @@ def cmd_rig(a):
         else: part.update(pivot=[r1(tx), r1(min(tw * 0.3, h * 0.15))])
         part["src"] = "data:image/png;base64," + base64.b64encode(open(path, "rb").read()).decode() if a.embed else None
         if not a.embed: part["file"] = f; del part["src"]
-        else: os.remove(path)
         rig["parts"][name] = part
     pub = os.path.abspath(d).split(os.sep + "public" + os.sep, 1)
     if not a.embed:

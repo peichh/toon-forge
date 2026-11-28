@@ -39,6 +39,9 @@ moved away from the reference (palette, saturation, shading, outline share and c
 without telling the user what failed. A warning about a small missing colour usually means the sheet left out a prop
 (a bag) — look, then decide.
 
+A white or very pale piece with no outline cannot be told from a white background and is lost: for such art ask for
+a flat green background instead.
+
 The check does not see faces or proportions. Open the sheet beside the reference and compare: face, hair shape, arm and
 leg length against the body, logos and details. Count on two or three generations.
 

@@ -62,6 +62,7 @@ and a synthesized SFX set into the project. Register each film as a `<Compositio
 | `refchar` | an original character drawn from a reference image | `lib/refchar`, `scripts/charref.py` | `character-from-reference.md` |
 | `look` | watercolour, thin ink + wash, gouache, pencil, crayon, cut-out, manga, comic, vintage; a style measured from a reference image | `lib/look`, `scripts/styleref.py` | `looks.md` |
 | `anime` | anime characters (six genre presets, whole body, every side), speed lines, impact frames, skies, petals | `lib/anime` | `anime.md` |
+| `cutout` | puppets cut from a generated or drawn parts sheet: style check against the reference, cut, rig, every `FlatPose` | `lib/cutout`, `scripts/cutout.py` | `cutout.md` |
 | `atmosphere` | fog, particles, god rays, glow, vignette, grade | `lib/atmosphere` | header of the file |
 | `diagram` | animated diagrams inside a story | `lib/diagram` | header of the file |
 | `thai-type` | Thai kinetic text and titles | `lib/typography` | header of the file |
@@ -72,7 +73,7 @@ space, real light or turning bodies. Do not mix 2D and 3D characters in one film
 
 Examples (`forge.py init <project> --example <name>`): `life-time` (flat 2D story, 16:9), `zombie-id` (3D toon
 episode, 9:16), `paper-plane` (hand-drawn, cut to music), `zombie-biology` (stickman explainer), `ref-character`
-(reference-image character), `apocalypse-observer` (3D atmosphere), `style-lab` (every look on one scene, the ink +
+(reference-image character), `apocalypse-observer` (3D atmosphere), `cutout-lab` (a puppet cut from a generated parts sheet), `style-lab` (every look on one scene, the ink +
 watercolour cast sheet, anime turnarounds, poses and shots). Read the closest one before writing a new film. Examples
 with music get a synthesized stand-in track at init; replace it with `find-music.py` (section 6).
 

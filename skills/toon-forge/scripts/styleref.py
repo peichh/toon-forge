@@ -174,8 +174,9 @@ def cmd_compare(a):
         if np.sqrt(((pb - c) ** 2).sum(1)).min() > 45: print(f"  {p['hex']} ({p['share'] * 100:.0f}%)")
 
 
-ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-sp = ap.add_subparsers(dest="cmd", required=True)
-e = sp.add_parser("extract"); e.add_argument("images", nargs="+"); e.add_argument("--out", required=True); e.add_argument("--kind", choices=["watercolour", "painted", "cel", "flat"], help="say what it is when the guess is wrong"); e.set_defaults(fn=cmd_extract)
-c = sp.add_parser("compare"); c.add_argument("reference"); c.add_argument("render"); c.set_defaults(fn=cmd_compare)
-a = ap.parse_args(); a.fn(a)
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sp = ap.add_subparsers(dest="cmd", required=True)
+    e = sp.add_parser("extract"); e.add_argument("images", nargs="+"); e.add_argument("--out", required=True); e.add_argument("--kind", choices=["watercolour", "painted", "cel", "flat"], help="say what it is when the guess is wrong"); e.set_defaults(fn=cmd_extract)
+    c = sp.add_parser("compare"); c.add_argument("reference"); c.add_argument("render"); c.set_defaults(fn=cmd_compare)
+    a = ap.parse_args(); a.fn(a)

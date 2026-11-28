@@ -122,12 +122,12 @@ export type CutRigs = { front: CutRig; side?: CutRig; back?: CutRig };
 /** Which drawing set a yaw shows, and how far (0..1) the figure is squeezed while it passes to the next one. */
 export const cutView = (yaw: number) => {
   const y = Math.max(0, Math.min(2, Math.abs(yaw))), view = y < 0.5 ? 'front' : y <= 1.5 ? 'side' : 'back';
-  return { view, squeeze: Math.max(0, 1 - Math.min(Math.abs(y - 0.5), Math.abs(y - 1.5)) / 0.3) } as const;
+  return { view, squeeze: Math.max(0, 1 - Math.min(Math.abs(y - 0.5), Math.abs(y - 1.5)) / 0.45) } as const;
 };
 /** One character with several views. Face and hand variants are named per view in `swap` like on CutoutPuppet;
  * names a view's rig does not have are ignored, so one swap object serves every view. */
 export const CutoutActor: React.FC<Omit<React.ComponentProps<typeof CutoutPuppet>, 'rig' | 'flip'> & { rigs: CutRigs; dir?: 1 | -1 }> = ({ rigs, dir = 1, pose, x, y, ...rest }) => {
-  const { view, squeeze } = cutView(pose?.yaw ?? 0), rig = rigs[view] ?? rigs.front, k = 1 - 0.3 * squeeze;
+  const { view, squeeze } = cutView(pose?.yaw ?? 0), rig = rigs[view] ?? rigs.front, k = 1 - 0.5 * squeeze * squeeze; // narrowest (half width) on the frame the drawing changes
   // seen from behind, the arm and leg that were on screen left are on screen right
   const P = { ...FLAT_REST, ...pose };
   const q = view === 'back' && rigs.back ? { ...P, shL: P.shR, shR: P.shL, elL: P.elR, elR: P.elL, legL: P.legR, legR: P.legL, hipL: P.hipR, hipR: P.hipL, kneeL: P.kneeR, kneeR: P.kneeL, lean: -P.lean, head: -P.head } : pose;

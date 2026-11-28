@@ -20,9 +20,16 @@ there is a clear empty gap of at least 40 px around every piece. KEEP THE TRUE P
 figure; pieces stay in their anatomical positions. Exactly 14 pieces, no more: 1 head with a short neck stub; 1 torso
 with no arms attached, sides fully painted; 2 upper arms (shoulder to elbow, rounded ends, no cuff); 2 forearms (elbow
 to wrist, rounded top); 2 hands with a wrist stub; 2 thighs (hip to knee, rounded ends); 2 lower legs (knee to ankle,
-rounded top); 2 feet. All limb pieces vertical and straight. Pure flat white background, no shadows, no text, no
-labels, no numbers, no lines connecting the pieces. No two pieces touch or overlap.
+rounded top); 2 feet. All limb pieces vertical and straight. NO CUT FACES: every joint end is a plain smooth rounded
+dome in the garment's own colour, closed by the normal outline only; no cross-section, sleeve opening, hole, rim or
+ellipse at any end. Pure flat white background, no shadows, no pale halo around the pieces, no text, no labels, no
+numbers, no lines connecting the pieces. No two pieces touch or overlap.
 ```
+
+Look at every joint end before cutting. A sheet with cut faces (an oval panel on top of an arm, a dark opening under a
+sleeve or a trouser leg) shows them as patches on the shoulders, elbows and knees of the puppet. Repair it by giving
+the sheet back as the input image: "keep everything exactly as it is; change only the cut ends so that no cut face,
+opening or ellipse is visible" plus the NO CUT FACES sentence. Positions stay, so `rig auto` still works.
 
 A full character is five sheets and a background. Give the reference **and the accepted front sheet** as input images
 for every later sheet, so sizes and style carry over:

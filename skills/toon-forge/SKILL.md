@@ -70,7 +70,8 @@ space, real light or turning bodies. Do not mix 2D and 3D characters in one film
 
 Examples (`forge.py init <project> --example <name>`): `life-time` (flat 2D story, 16:9), `zombie-id` (3D toon
 episode, 9:16), `paper-plane` (hand-drawn, cut to music), `zombie-biology` (stickman explainer), `ref-character`
-(reference-image character), `apocalypse-observer` (3D atmosphere). Read the closest one before writing a new film.
+(reference-image character), `apocalypse-observer` (3D atmosphere). Read the closest one before writing a new film. Examples
+with music get a synthesized stand-in track at init; replace it with `find-music.py` (section 6).
 
 ## 3. Story and timeline files
 
@@ -78,6 +79,7 @@ episode, 9:16), `paper-plane` (hand-drawn, cut to music), `zombie-biology` (stic
 block and a `beat` per scene (`references/story.md`).
 
 ```bash
+cd ~/videos/<slug>                                                        # paths below are relative to the project
 python3 $TF/scripts/forge.py check src/<slug>/script.json                # story shape before anything is built
 python3 $TF/scripts/story.py build ~/videos/<slug> src/<slug>/script.json # → timeline.json, storyboard.json, <Comp>.vtt
 python3 $TF/scripts/forge.py check src/<slug>/storyboard.json             # scene table, lengths, motion, motif, beats

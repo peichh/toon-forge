@@ -16,13 +16,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SKILL = os.path.dirname(HERE)
 HOME = os.path.expanduser(os.environ.get("TOON_FORGE_HOME", "~/.toon-forge"))
 TEMPLATE = os.path.join(HOME, "workspace")  # node_modules live here once (setup.sh); projects symlink them
-EXAMPLES = {  # name → (caps, import line, <Composition>, Thai fonts, synth-sfx args)
-    "zombie-biology": (["character-2d", "diagram", "parallax"], "import { ZOMBIE_TOTAL, ZombieBiology } from './zombie-biology/ZombieBiology';", '<Composition id="ZombieBiology" component={ZombieBiology} durationInFrames={ZOMBIE_TOTAL} fps={30} width={1080} height={1920} />', ["Mali"], None),
-    "life-time": (["flat"], "import { LifeTime, LIFE_TOTAL } from './life-time/LifeTime';", '<Composition id="LifeTime" component={LifeTime} defaultProps={{ subs: true }} durationInFrames={LIFE_TOTAL} fps={30} width={1920} height={1080} />', [], None),
-    "paper-plane": (["handmade"], "import { PaperPlane, FPS as PAPER_PLANE_FPS, TOTAL as PAPER_PLANE_TOTAL } from './paper-plane/PaperPlane';", '<Composition id="PaperPlane" component={PaperPlane} durationInFrames={PAPER_PLANE_TOTAL} fps={PAPER_PLANE_FPS} width={1080} height={1920} />', ["Mali"], ("paper-plane", "96", "9")),
-    "ref-character": (["refchar"], "import { RefMatch, RefSheet } from './ref-character/Comps';", '<Composition id="RefSheet" component={RefSheet} durationInFrames={1} fps={30} width={2000} height={1000} />\n    <Composition id="RefMatch" component={RefMatch} defaultProps={{ pose: { yaw: 0 }, x: 0, y: 0, scale: 1 }} durationInFrames={1} fps={30} width={1000} height={1000} />', [], None),
-    "zombie-id": (["toon", "3d", "atmosphere"], "import { ZombieId, ZOMBIE_TOTAL as ZOMBIE_ID_TOTAL } from './zombie-id/ZombieId';", '<Composition id="ZombieId" component={ZombieId} defaultProps={{ subs: true }} durationInFrames={ZOMBIE_ID_TOTAL} fps={30} width={1080} height={1920} />', [], None),
-    "apocalypse-observer": (["3d", "atmosphere"], "import { ApocalypseObserver, HORROR_TOTAL } from './apocalypse-observer/ApocalypseObserver';", '<Composition id="ApocalypseObserver" component={ApocalypseObserver} durationInFrames={HORROR_TOTAL} fps={30} width={1920} height={1080} />', ["Noto Serif Thai"], None),
+EXAMPLES = {  # name → (caps, import line, <Composition>, Thai fonts, synth-sfx args, music file the film plays)
+    "zombie-biology": (["character-2d", "diagram", "parallax"], "import { ZOMBIE_TOTAL, ZombieBiology } from './zombie-biology/ZombieBiology';", '<Composition id="ZombieBiology" component={ZombieBiology} durationInFrames={ZOMBIE_TOTAL} fps={30} width={1080} height={1920} />', ["Mali"], None, "zombie.mp3"),
+    "life-time": (["flat"], "import { LifeTime, LIFE_TOTAL } from './life-time/LifeTime';", '<Composition id="LifeTime" component={LifeTime} defaultProps={{ subs: true }} durationInFrames={LIFE_TOTAL} fps={30} width={1920} height={1080} />', [], None, "bgm.mp3"),
+    "paper-plane": (["handmade"], "import { PaperPlane, FPS as PAPER_PLANE_FPS, TOTAL as PAPER_PLANE_TOTAL } from './paper-plane/PaperPlane';", '<Composition id="PaperPlane" component={PaperPlane} durationInFrames={PAPER_PLANE_TOTAL} fps={PAPER_PLANE_FPS} width={1080} height={1920} />', ["Mali"], ("paper-plane", "96", "9"), None),
+    "ref-character": (["refchar"], "import { RefMatch, RefSheet } from './ref-character/Comps';", '<Composition id="RefSheet" component={RefSheet} durationInFrames={1} fps={30} width={2000} height={1000} />\n    <Composition id="RefMatch" component={RefMatch} defaultProps={{ pose: { yaw: 0 }, x: 0, y: 0, scale: 1 }} durationInFrames={1} fps={30} width={1000} height={1000} />', [], None, None),
+    "zombie-id": (["toon", "3d", "atmosphere"], "import { ZombieId, ZOMBIE_TOTAL as ZOMBIE_ID_TOTAL } from './zombie-id/ZombieId';", '<Composition id="ZombieId" component={ZombieId} defaultProps={{ subs: true }} durationInFrames={ZOMBIE_ID_TOTAL} fps={30} width={1080} height={1920} />', [], None, "bgm.mp3"),
+    "apocalypse-observer": (["3d", "atmosphere"], "import { ApocalypseObserver, HORROR_TOTAL } from './apocalypse-observer/ApocalypseObserver';", '<Composition id="ApocalypseObserver" component={ApocalypseObserver} durationInFrames={HORROR_TOTAL} fps={30} width={1920} height={1080} />', ["Noto Serif Thai"], None, "horror.mp3"),
 }
 RV = "4.0.484"
 
@@ -113,15 +113,16 @@ def cmd_init(a):
     P = os.path.abspath(a.project)
     for d in ("public/fonts", "public/audio/sfx", "out"):
         os.makedirs(os.path.join(P, d), exist_ok=True)
-    for f in ("package.json", "tsconfig.json", "remotion.config.ts"):
-        shutil.copy(os.path.join(SKILL, "template", f), P)
+    for f in ("package.json", "tsconfig.json", "remotion.config.ts"):  # a second init adds kits; it never replaces the project's own files
+        if not os.path.exists(os.path.join(P, f)): shutil.copy(os.path.join(SKILL, "template", f), P)
     nm = os.path.join(P, "node_modules")
     if not os.path.lexists(nm):
         os.symlink(os.path.join(TEMPLATE, "node_modules"), nm)
     if not os.path.exists(os.path.join(P, "src")):
         shutil.copytree(os.path.join(SKILL, "starter", "src"), os.path.join(P, "src"))
     for k in kits:
-        shutil.copy(os.path.join(SKILL, "starter", "kits", k), os.path.join(P, "src", "lib", os.path.basename(k)))
+        dst = os.path.join(P, "src", "lib", os.path.basename(k))
+        if not os.path.exists(dst): shutil.copy(os.path.join(SKILL, "starter", "kits", k), dst)
     if "three/toon.tsx" in kits:  # saved characters (story.py cast save) come with the toon kit; the project's own win
         cast, lib = os.path.join(P, "src", "lib", "cast.json"), os.path.join(SKILL, "characters", "cast.json")
         have = json.load(open(cast, encoding="utf-8")) if os.path.isfile(cast) else {}
@@ -135,7 +136,14 @@ def cmd_init(a):
         r = run(["bash", os.path.join(SKILL, "scripts", "synth-sfx.sh"), os.path.join(P, "public", "audio", "sfx")])
         if r.returncode: print("WARN: SFX not written:", r.stderr.strip()[-300:])
     for e in ex:
-        _, imp, comp, fams, synth = EXAMPLES[e]
+        _, imp, comp, fams, synth, music = EXAMPLES[e]
+        track = os.path.join(P, "public", "audio", music) if music else None
+        if track and not os.path.exists(track):  # a synthesized stand-in so the example builds and renders at once
+            tmp = os.path.join(P, "out", "bed"); bed = os.path.join(tmp, "bed.wav")
+            run(["bash", os.path.join(SKILL, "scripts", "synth-sfx.sh"), tmp, "96", "8"])
+            r = run(["ffmpeg", "-loglevel", "error", "-y", "-stream_loop", "5", "-i", bed, track])
+            shutil.rmtree(tmp, ignore_errors=True)
+            print(f"WARN no music written for {e}" if r.returncode else f"music: public/audio/{music} is a synthesized stand-in; replace it with find-music.py --get <id> --out public/audio/{music}")
         if not os.path.exists(os.path.join(P, "src", e)):
             shutil.copytree(os.path.join(SKILL, "examples", e), os.path.join(P, "src", e))
         register(P, imp, comp)
@@ -323,7 +331,7 @@ def motion_score(path):
     h = round(96 * vh / vw / 2) * 2
     n = w * (h or 96)
     fr = [raw[i:i + n] for i in range(0, len(raw) - n + 1, n)]
-    if len(fr) < 2: return 0.0
+    if len(fr) < 2: return 0.0, 0.0
     diffs = [sum(abs(a - b) for a, b in zip(fr[i], fr[i + 1])) / n for i in range(len(fr) - 1)]
     still = max((sum(1 for _ in g) for k, g in __import__("itertools").groupby(d < 0.15 for d in diffs) if k), default=0) / 6
     return round(sum(diffs) / len(diffs), 2), round(still, 2)

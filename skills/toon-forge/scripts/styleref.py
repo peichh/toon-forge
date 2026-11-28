@@ -54,7 +54,8 @@ def kmeans(px, k=8, it=14, seed=1):
 
 
 def measure(imgs):
-    vis = [x[..., 3] > 0.5 for x in imgs]; imgs = [x[..., :3] for x in imgs]
+    vis = [x[..., 3] > 0.05 for x in imgs]  # faint paint is still paint; its colour is what shows over white
+    imgs = [x[..., :3] for x in imgs]
     if not any(v.any() for v in vis): sys.exit("the reference is fully transparent")
     px = np.concatenate([x[v] for x, v in zip(imgs, vis)])
     L = lum(px); S = sat(px)

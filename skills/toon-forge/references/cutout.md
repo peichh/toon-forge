@@ -87,9 +87,10 @@ cutout.py rig work/side head=../heads:4@0.9 headBlink=../heads:5@0.9 torso=2 arm
 cutout.py rig work/back auto --embed --max 330 --out src/boy/back.rig.json
 ```
 
-`--view side` hangs both arms from one shoulder and both legs from one hip; the far arm and leg are drawn darker. The
-head is drawn behind the torso with the neck over the shoulder, so the collar covers the neck stub: if the chin sinks
-into the collar or the neck shows, move `torso.neck` in the JSON.
+`--view side` hangs both arms from one shoulder and both legs from one hip; the far arm and leg are drawn darker. In
+every view the head is drawn behind the torso, so the collar covers the neck stub (in the side view the neck stands
+over the shoulder). If the chin sinks into the collar or the neck shows, move `torso.neck` in the JSON; for a
+character whose chin must overlap the chest, list the parts back to front in `order` with `head` after `torso`.
 `--embed` puts the pictures inside the JSON (0.7 to 1.5 MB a view at `--max 330`); without it the folder must sit under
 `public/`.
 

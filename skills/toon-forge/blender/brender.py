@@ -118,8 +118,15 @@ def main():
     nframes = scn_spec.get("frames", 60)
     rx, ry = scn_spec.get("res", [1080, 1920])
     scn.render.resolution_x, scn.render.resolution_y = rx, ry
-    scn.render.engine = 'BLENDER_EEVEE_NEXT'
-    scn.eevee.taa_render_samples = scn_spec.get("samples", 8)
+    # Blender 4.2-4.x call it EEVEE_NEXT; 5.x renamed it back to BLENDER_EEVEE
+    for eng in ('BLENDER_EEVEE_NEXT', 'BLENDER_EEVEE'):
+        try:
+            scn.render.engine = eng
+            break
+        except TypeError:
+            continue
+    if hasattr(scn, "eevee") and hasattr(scn.eevee, "taa_render_samples"):
+        scn.eevee.taa_render_samples = scn_spec.get("samples", 8)  # 5.x may move/rename this; guarded
     scn.render.image_settings.file_format = 'PNG'
     scn.render.film_transparent = False
     # punchy flat colour for the toon look — AgX/Filmic mute cel fills into dust

@@ -10,6 +10,39 @@ from mathutils import Vector, Euler
 
 LINE_COLOR = (0.13, 0.07, 0.05, 1.0)  # dark warm brown, never pure black
 
+# Blender 5.x renamed/changed several APIs the 4.x series used; every touchpoint below goes through these.
+BLENDER5 = bpy.app.version >= (5, 0, 0)
+
+def set_alpha_clip(m):
+    """Crisp alpha for the character planes: 4.x uses blend_method CLIP, 5.x removed it for surface_render_method."""
+    if hasattr(m, "surface_render_method"):
+        m.surface_render_method = 'DITHERED'   # 4.2+/5.x: dithered = the alpha-test path (crisp edges)
+    elif hasattr(m, "blend_method"):
+        m.blend_method = 'CLIP'
+    if hasattr(m, "shadow_method"):
+        m.shadow_method = 'NONE'  # gone in 5.x: EEVEE Next no longer casts material-alpha shadows anyway
+
+def set_alpha_blend(m):
+    if hasattr(m, "surface_render_method"):
+        m.surface_render_method = 'BLENDED'
+    elif hasattr(m, "blend_method"):
+        m.blend_method = 'BLEND'
+    if hasattr(m, "shadow_method"):
+        m.shadow_method = 'NONE'
+
+def each_fcurve(action):
+    """Slotted actions in 4.4+/5.x: action.fcurves is gone; walk layers→strips→channelbags instead."""
+    if hasattr(action, "fcurves") and action.fcurves:
+        yield from action.fcurves
+        return
+    try:
+        for layer in action.layers:
+            for strip in layer.strips:
+                for bag in strip.channelbags:
+                    yield from bag.fcurves
+    except Exception:
+        return
+
 def clean():
     bpy.ops.wm.read_factory_settings(use_empty=True)
 
@@ -212,7 +245,7 @@ def push_in(cam, loc0, look0, loc1, f0, f1):
     cam.keyframe_insert("location", frame=f1)
     cam.keyframe_insert("rotation_euler", frame=f1)
     if cam.animation_data and cam.animation_data.action:
-        for fc in cam.animation_data.action.fcurves:
+        for fc in each_fcurve(cam.animation_data.action):
             for kp in fc.keyframe_points:
                 kp.interpolation = 'LINEAR'
 
@@ -228,8 +261,7 @@ def mat_tex(imgpath, alpha=True):
     nt.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
     if alpha:
         nt.links.new(tex.outputs["Alpha"], bsdf.inputs["Alpha"])
-        m.blend_method = 'CLIP'
-        m.shadow_method = 'NONE'   # flat characters never throw hard 3D shadows; the blob shadow grounds them
+    set_alpha_clip(m)  # flat characters never throw hard 3D shadows; the blob shadow grounds them
     # unlit: characters keep their flat cel fill regardless of the set lighting — the format contract
     bsdf.inputs["Emission Color"].default_value = (1, 1, 1, 1)
     nt.links.new(tex.outputs["Color"], bsdf.inputs["Emission Color"])
@@ -266,8 +298,7 @@ def contact_shadow(name, loc, radius=0.35, opacity=0.4):
     bsdf.inputs["Emission Color"].default_value = (0, 0, 0, 1)
     bsdf.inputs["Emission Strength"].default_value = 1
     bsdf.inputs["Roughness"].default_value = 1
-    m.blend_method = 'BLEND'
-    m.shadow_method = 'NONE'
+    set_alpha_blend(m)
     obj.data.materials.append(m)
     obj.location = (loc[0], loc[1], 0.004)
     return obj

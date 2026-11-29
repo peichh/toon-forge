@@ -41,6 +41,29 @@ It times every line from its length, places every SFX and music cue in frames, a
 `timeline.json` (what the composition reads), `storyboard.json` (what `forge.py render` reads) and `<comp>.vtt`.
 Change the script, run `build` again: everything moves together.
 
+## 1.5 Furnishing the set: `lib/props.tsx`
+
+The toon kit ships a prop library so interiors look lived-in, not empty. Everything is cel-shaded with the same ink
+outlines as the characters. Example: `examples/office-shift` (a clerk drowning in paperwork).
+
+- **Books and paper**: `Book`, `BookStack` (a fanned pile; `stackHeight(n, seed)` tells you how tall it is so you can
+  place things on top), `BookRow` (upright, for shelves), `Papers`.
+- **Furniture**: `OfficeDesk` (top + drawer pedestal), `OfficeChair` (five-star base), `FilingCabinet`, `Bookshelf`
+  (fills itself with seeded rows), `DeskLamp` (real point light when `on`), `Mug`, `PenCup`, `PottedPlant`.
+- **Electronics**: `Laptop` — open angle, glowing screen with fake content stripes.
+- **Interior shell**: `RoomShell` (floor, walls, ceiling, baseboards; pass `back={false}` when the back wall is a
+  `WindowWall`), `WindowWall` (real openings with mullions and glass — put a `CityBackdrop` behind it for parallax),
+  `CeilingPanel` (glowing fluorescent, `light` adds a real point light), `LightShaft` + `SunPatch` (fake volumetrics),
+  `ContactShade` (soft darkening under furniture).
+- **Ink rule**: `ol=0` on large thin panels (table tops, cabinet sides, wall pieces). The inverted-hull outline
+  covers thin solids in black at grazing angles with the software rasteriser; ink belongs on compact objects.
+
+Film finish: drop `<FilmFinish/>` (lib/fx) once at the composition root for vignette + grain + lens falloff. Do NOT add @react-three/postprocessing: the composer renders black in headless software WebGL.
+
+Daylight interior recipe (what office-shift does): key light inside the room from a high front side, one warm
+directional from the window direction for the sun feel, a cool frontal fill so faces never go black, `WindowWall`
+parts must not cast shadows (`shadow={false}` is built in) or the room behind them goes dark.
+
 ## 2. The composition
 
 ```tsx

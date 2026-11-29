@@ -241,6 +241,41 @@ def cmd_rig(a):
     print(f"wrote {out} ({len(rig['parts'])} parts{', images embedded' if a.embed else ''}). Render the rest pose and a T pose, then move pivots and sockets in rig.json until the joints sit right.")
 
 
+def cmd_neck(a):
+    """Grow a visible neck under every head* part: the generated sheets draw the chin right at the collar, so the
+    head reads as sitting on the shoulders. Extends the neck column downward (tiling the solid rows), moves the
+    pivot to the neck base — which is the anatomically right head-tilt centre anyway — and writes the rig back."""
+    import io
+    try:
+        from PIL import Image
+    except ImportError:
+        sys.exit("pip install pillow")
+    rig = json.load(open(a.rigjson, encoding="utf-8"))
+    E = a.px
+    for n, p in rig["parts"].items():
+        if not n.startswith("head") or not p.get("src"):
+            continue
+        im = Image.open(io.BytesIO(base64.b64decode(p["src"].split(",", 1)[1]))).convert("RGBA")
+        w, h = im.size; px = im.load(); cx = int(p["pivot"][0])
+        row = h - 8
+        cols = [x for x in range(w) if px[x, row][3] > 200] or [x for x in range(w) if px[x, h - 20][3] > 200]
+        if not cols:
+            print(f"  {n}: no neck column found, skipped"); continue
+        x0, x1 = min(cols), max(cols)
+        src = list(range(h - 16, h - 4))
+        out = Image.new("RGBA", (w, h + E), (0, 0, 0, 0)); out.paste(im, (0, 0)); po = out.load()
+        for dy in range(E):
+            sr = src[dy % len(src)]
+            for x in range(x0, x1 + 1):
+                po[x, h + dy] = px[x, sr]
+        buf = io.BytesIO(); out.save(buf, "PNG")
+        p["src"] = "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
+        p["h"] = h + E; p["pivot"] = [p["pivot"][0], round(p["pivot"][1] + E, 1)]
+        print(f"  {n}: neck +{E}px, pivot at the neck base (y {p['pivot'][1]})")
+    json.dump(rig, open(a.rigjson, "w", encoding="utf-8"))
+    print(f"wrote {a.rigjson} — render a frame and check the neck reads; adjust with --px")
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = ap.add_subparsers(dest="cmd", required=True)
@@ -249,4 +284,5 @@ if __name__ == "__main__":
     c = sp.add_parser("cut"); c.add_argument("sheet"); c.add_argument("--out", required=True); c.set_defaults(fn=cmd_cut)
     c = sp.add_parser("rig"); c.add_argument("dir"); c.add_argument("map", nargs="+", help="auto (exploded view with 14 parts) and/or name=value pairs; see the top of this file"); c.add_argument("--embed", action="store_true", help="put the images inside rig.json (import it from anywhere)")
     c.add_argument("--max", type=int, default=0, help="longest side of the largest part in px (smaller files)"); c.add_argument("--out"); c.add_argument("--view", choices=["front", "side"], default="front"); c.set_defaults(fn=cmd_rig)
+    c = sp.add_parser("neck"); c.add_argument("rigjson"); c.add_argument("--px", type=int, default=52, help="how many px of neck to add under every head part"); c.set_defaults(fn=cmd_neck)
     a = ap.parse_args(); a.fn(a)

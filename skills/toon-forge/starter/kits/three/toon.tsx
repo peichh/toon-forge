@@ -19,7 +19,7 @@ let grad: THREE.DataTexture | null = null;
 /** 3-step light ramp for MeshToonMaterial (hard cel bands). */
 export const toonGradient = () => {
   if (grad) return grad;
-  grad = new THREE.DataTexture(new Uint8Array([165, 165, 165, 255, 218, 218, 218, 255, 255, 255, 255, 255]), 3, 1, THREE.RGBAFormat);
+  grad = new THREE.DataTexture(new Uint8Array([148, 148, 148, 255, 188, 188, 188, 255, 222, 222, 222, 255, 243, 243, 243, 255, 255, 255, 255, 255]), 5, 1, THREE.RGBAFormat);
   grad.minFilter = grad.magFilter = THREE.NearestFilter; grad.generateMipmaps = false; grad.needsUpdate = true;
   return grad;
 };
@@ -106,7 +106,7 @@ type CharProps = { look: ToonLook; pose?: Pose; position?: V3; yaw?: number; sca
 export const ToonCharacter: React.FC<CharProps> = ({ look: L, pose: P = REST, position = [0, 0, 0], yaw = 0, scale = 1, face = {}, headYaw = 0, handR, handL }) => {
   const hm = L.height ?? 1, bw = L.build ?? 1, hr = L.head ?? 0.36;
   const legU = 0.32 * hm, legL = 0.3 * hm, foot = 0.08, hipY = legU + legL + foot, torso = 0.46 * hm;
-  const skin = L.skin, sleeve = L.sleeves === 'long', sg = L.eyes === 'bulge' ? 0 : 0.26;
+  const skin = L.skin, sleeve = L.sleeves === 'long', sg = L.eyes === 'bulge' ? 0 : 0.12;
   const dressed = L.outfit === 'skirt' || L.outfit === 'gown', dress = L.dress ?? L.shirt;
   const leg = (hip: number, knee: number, x: number) => (
     <group position={[x, hipY, 0]} rotation={[-R(hip), 0, 0]}>
@@ -140,9 +140,11 @@ export const ToonCharacter: React.FC<CharProps> = ({ look: L, pose: P = REST, po
   const eyeZ = Math.sqrt(Math.max(0, hr * hr - eyeX * eyeX - eyeY * eyeY)) * 0.94 - (L.eyes === 'bulge' ? 0 : eyeR * 0.25);
   const browRot = { neutral: 0, angry: -0.38, sad: 0.32, up: 0.08 }[face.brow ?? 'neutral'];
   const browLift = face.brow === 'up' ? eyeR * 0.6 : 0;
+  const lidDrop = eyeR * (1.7 - blink * 2.2); // blink 0: lid hidden above the eye inside the head; blink 1: fully covered
   const eye = (s: number) => (
-    <group position={[s * eyeX, eyeY, eyeZ]} scale={[1, Math.max(0.08, 1 - blink), 1]}>
+    <group position={[s * eyeX, eyeY, eyeZ]} scale={[1, Math.max(0.3, 1 - blink * 0.35), 1]}>
       <Part geo={sphere(eyeR)} color={L.eyes === 'bulge' ? '#F3F0C6' : '#FFFFFF'} ol={0.012} scale={L.eyes === 'bulge' ? 1 : big ? [0.92, 1.22, 0.6] : [1, 1.15, 0.6]} />
+      {blink > 0.01 && <Part geo={sphere(eyeR * 1.04)} color={skin} ol={0} position={[0, lidDrop, eyeR * 0.18]} scale={L.eyes === 'bulge' ? [1, 1, 0.8] : [0.95, 1.05, 0.5]} />}
       {big ? (
         <group position={[gz[0] * eyeR * 0.25, gz[1] * eyeR * 0.25 - eyeR * 0.06, eyeR * 0.36]}>
           <Part geo={sphere(eyeR * 0.74)} color={L.iris ?? '#5A3A2A'} ol={0} scale={[0.92, 1.2, 0.42]} />
@@ -202,10 +204,11 @@ export const ToonCharacter: React.FC<CharProps> = ({ look: L, pose: P = REST, po
               {L.nose && <Part geo={sphere(hr * 0.1)} color={skin} glow={sg} ol={0.01} position={[0, -hr * 0.12, hr * 0.92]} scale={[1, 0.9, 0.8]} />}
               {L.glasses && [-1, 1].map((s) => (
                 <group key={s} position={[s * eyeX, eyeY, eyeZ + eyeR * 0.5]}>
-                  <mesh geometry={g(`torus${eyeR}`, () => new THREE.TorusGeometry(eyeR * 1.35, eyeR * 0.22, 8, 24))} material={toon(L.glasses!)} />
+                  <mesh geometry={g(`torus${eyeR}`, () => new THREE.TorusGeometry(eyeR * 1.18, eyeR * 0.075, 8, 24))} material={toon(L.glasses!)} />
                 </group>
               ))}
-              {L.glasses && <Part geo={rbox(eyeX * 0.6, eyeR * 0.25, eyeR * 0.2, 0.01)} color={L.glasses} ol={0} position={[0, eyeY, eyeZ + eyeR * 0.5]} />}
+              {L.glasses && <Part geo={rbox(eyeX * 0.55, eyeR * 0.12, eyeR * 0.12, 0.01)} color={L.glasses} ol={0} position={[0, eyeY + eyeR * 0.1, eyeZ + eyeR * 0.5]} />}
+              {L.glasses && [-1, 1].map((s) => <Part key={`t${s}`} geo={rbox(hr * 0.32, eyeR * 0.1, eyeR * 0.1, 0.01)} color={L.glasses!} ol={0} position={[s * (eyeX + eyeR * 1.1 + hr * 0.12), eyeY + eyeR * 0.1, eyeZ * 0.55]} rotation={[0, s * -0.5, 0]} />)}
               {L.eyes !== 'bulge' && mouth < 0.01 ? <group position={[0, mouthY + hr * 0.06, mouthZ]} rotation={[0, 0, Math.PI]}>
                 <mesh geometry={g(`smile${hr}`, () => new THREE.TorusGeometry(hr * 0.1, hr * 0.022, 6, 16, Math.PI))} material={toon('#3A1620')} scale={[1 + smile * 0.3, 0.5 + smile * 0.5, 1]} />
               </group> : <group position={[0, mouthY + (L.eyes === 'bulge' ? -hr * 0.04 : 0), mouthZ]} scale={big ? 0.7 : 1}>
@@ -234,7 +237,7 @@ const Hair: React.FC<{ L: ToonLook; hr: number }> = ({ L, hr }) => {
   if (L.hair === 'strands') return <>{[[-0.25, 0.4], [-0.08, 0.6], [0.08, 0.5], [0.22, 0.75], [0.02, 0.85]].map(([x, h], i) => (
     <mesh key={i} geometry={tube([[x * hr, hr * 0.92, 0], [x * hr * 1.3, hr * (1 + h * 0.5), -hr * 0.05], [x * hr * 2 + 0.06 * (i % 2 ? 1 : -1), hr * (1 + h * 0.75), hr * 0.1]], 0.012)} material={toon(c)} />
   ))}</>;
-  if (L.hair === 'cap') return <>{cap}<Part geo={rbox(hr * 1.3, hr * 0.22, hr * 0.3, 0.05)} color={c} ol={0.012} position={[hr * 0.1, hr * 0.7, hr * 0.62]} rotation={[0.5, 0, -0.12]} /></>;
+  if (L.hair === 'cap') return <>{cap}<Part geo={sphere(hr * 0.5)} color={c} ol={0.012} position={[hr * 0.12, hr * 0.62, hr * 0.66]} rotation={[0.4, 0, -0.2]} scale={[1.7, 0.55, 0.75]} /></>;
   if (L.hair === 'bun') return <>{cap}<Part geo={sphere(hr * 0.38)} color={c} position={[0, hr * 0.95, -hr * 0.45]} /></>;
   if (L.hair === 'spiky') return <>{cap}{[-0.5, -0.2, 0.1, 0.4].map((x, i) => <Part key={i} geo={cone(hr * 0.18, hr * 0.45)} color={c} ol={0.01} position={[x * hr, hr * 0.95, -hr * 0.05]} rotation={[-0.3, 0, -x * 0.8]} />)}</>;
   // girls' styles: a fuller cap tipped back to show the forehead, and a fringe of soft bangs over the hairline

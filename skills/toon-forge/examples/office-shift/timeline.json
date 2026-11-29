@@ -1,0 +1,83 @@
+{
+ "fps": 30,
+ "width": 1080,
+ "height": 1920,
+ "scenes": [
+  {
+   "id": "wide",
+   "from": 0,
+   "dur": 140
+  },
+  {
+   "id": "close",
+   "from": 140,
+   "dur": 116
+  },
+  {
+   "id": "crash",
+   "from": 256,
+   "dur": 182
+  }
+ ],
+ "lines": [
+  {
+   "id": "wide-1",
+   "scene": "wide",
+   "who": "worker",
+   "text": "เอกสารประจำเดือนนี้ครับ…",
+   "from": 42,
+   "dur": 82
+  },
+  {
+   "id": "close-1",
+   "scene": "close",
+   "who": "worker",
+   "text": "กองเหมือนตึกเลยครับเนี่ย!",
+   "from": 155,
+   "dur": 82
+  },
+  {
+   "id": "crash-1",
+   "scene": "crash",
+   "who": "worker",
+   "text": "โอ๊ย! โอ๊ย โอ๊ย โอ๊ย!",
+   "from": 304,
+   "dur": 64
+  }
+ ],
+ "sfx": [
+  {
+   "file": "audio/sfx/flutter.wav",
+   "from": 313,
+   "volume": 0.6,
+   "scene": "crash"
+  },
+  {
+   "file": "audio/sfx/hit.wav",
+   "from": 334,
+   "volume": 0.6,
+   "scene": "crash"
+  },
+  {
+   "file": "audio/sfx/hit.wav",
+   "from": 358,
+   "volume": 0.6,
+   "scene": "crash"
+  },
+  {
+   "file": "audio/sfx/boing.wav",
+   "from": 379,
+   "volume": 0.6,
+   "scene": "crash"
+  }
+ ],
+ "music": [
+  {
+   "file": "audio/bgm.mp3",
+   "from": 0,
+   "volume": 0.14,
+   "trim": 0
+  }
+ ],
+ "total": 438
+}

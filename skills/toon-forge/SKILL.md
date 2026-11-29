@@ -57,23 +57,26 @@ and a synthesized SFX set into the project. Register each film as a `<Compositio
 | `character-2d` | stickman and vector figures, gaits, pose presets, blink, talk | `lib/characters`, `lib/pose` | `character-design.md` §7, §11–12 |
 | `handmade` | hand-drawn ink, dry brush, paper, washes, turning head, motif, cuts on bars | `lib/ink`, `lib/head`, `lib/motif`, `lib/meter` | `handmade.md` |
 | `parallax` | 2.5D layered worlds and camera | `lib/parallax` | `storyboard.md` §3 |
-| `toon` | cel-shaded 3D characters with ink outlines, sets, Thai signs, orbit camera | `lib/toon`, `lib/three` | `toon-story.md`, `toon-characters.md` |
+| `toon` | cel-shaded 3D characters with ink outlines, sets, Thai signs, orbit camera, scene props (books, desks, laptops, cabinets, plants, shelves, window walls, ceiling lights) | `lib/toon`, `lib/three`, `lib/props` | `toon-story.md`, `toon-characters.md` |
 | `3d` | Three.js stage, camera rig, lights, environments | `lib/three` | header of `lib/three.tsx` |
 | `refchar` | an original character drawn from a reference image | `lib/refchar`, `scripts/charref.py` | `character-from-reference.md` |
 | `look` | watercolour, thin ink + wash, gouache, pencil, crayon, cut-out, manga, comic, vintage; a style measured from a reference image | `lib/look`, `scripts/styleref.py` | `looks.md` |
 | `anime` | anime characters (six genre presets, whole body, every side), speed lines, impact frames, skies, petals | `lib/anime` | `anime.md` |
 | `cutout` | puppets cut from generated or drawn parts sheets (front, side, back, faces, hands) on a generated background: style check against the reference, cut, rig, every `FlatPose`, turns, talk | `lib/cutout`, `scripts/cutout.py` | `cutout.md` |
+| `hybrid` | flat cut-out characters standing inside lit 3D sets as textured planes, billboarded, with contact shadows (the viral "2.5D history short" format) | `lib/hybrid` | `hybrid.md` |
 | `atmosphere` | fog, particles, god rays, glow, vignette, grade | `lib/atmosphere` | header of the file |
 | `diagram` | animated diagrams inside a story | `lib/diagram` | header of the file |
 | `thai-type` | Thai kinetic text and titles | `lib/typography` | header of the file |
 
 Always there: `lib/story` (subtitles, mouth flaps, SFX and music from the timeline), `lib/physics`, `lib/noise`,
 `lib/layout`, `lib/SafeGuides`, `transitions.tsx`. Choose 2D first; use 3D when the story needs camera moves through
-space, real light or turning bodies. Do not mix 2D and 3D characters in one film.
+space, real light or turning bodies. Do not mix 2D and 3D characters in one film — except the hybrid format, where flat
+cut-out characters are planes inside the 3D set BY DESIGN: read `references/hybrid.md` before building one (format
+contract, acting lines, story selection, word-timed captions via `scripts/captions.py`, review loop via `scripts/review.py`).
 
 Examples (`forge.py init <project> --example <name>`): `life-time` (flat 2D story, 16:9), `zombie-id` (3D toon
 episode, 9:16), `paper-plane` (hand-drawn, cut to music), `zombie-biology` (stickman explainer), `ref-character`
-(reference-image character), `apocalypse-observer` (3D atmosphere), `cutout-lab` (a character cut from generated parts sheets, three views, in a generated park), `style-lab` (every look on one scene, the ink +
+(reference-image character), `apocalypse-observer` (3D atmosphere), `office-shift` (3D toon office interior with full props, daylight window wall, a toppling book-stack gag), `cutout-lab` (a character cut from generated parts sheets, three views, in a generated park), `hybrid-lab` (flat cut-out character in a lit 3D office, waving and talking, word captions), `style-lab` (every look on one scene, the ink +
 watercolour cast sheet, anime turnarounds, poses and shots). Read the closest one before writing a new film. Examples
 with music get a synthesized stand-in track at init; replace it with `find-music.py` (section 6).
 

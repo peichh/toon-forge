@@ -101,6 +101,12 @@ character whose chin must overlap the chest, list the parts back to front in `or
 `--embed` puts the pictures inside the JSON (0.7 to 1.5 MB a view at `--max 330`); without it the folder must sit under
 `public/`.
 
+**The neck**: generated sheets put the chin right at the collar, so the assembled puppet reads as a head sitting on
+shoulders — especially in close-ups and in hybrid scenes. Fix it after rigging with `cutout.py neck boy.rig.json`:
+it grows the neck column of every head part downward (`--px`, default 52) and moves the pivot to the neck base, which
+is the correct head-tilt centre anyway. The puppet then assembles itself: the head rises, the neck shows, and its base
+disappears under the collar. Always run it for hybrid work.
+
 Pivots and sockets are estimates: each limb turns at the centre of its rounded top, the torso's shoulders, neck and
 hips sit at fixed fractions of its box. Render `CutoutPoses` from the `cutout-lab` example (rest and T first) and move
 the numbers in the rig JSON until no joint opens: `pivot` is where a part turns (in its own pixels), `end` is where the

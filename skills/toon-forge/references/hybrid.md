@@ -10,6 +10,9 @@ characters, deliberately rich sets, every shot has a reason, one human voice, a 
 - 1080x1920, 30 fps, 55-70 s. Render at exactly this size, never crop or upscale.
 - Flat 2D characters inside lit 3D sets. Characters NEVER get realistic shading — in hybrid.tsx this is enforced
   by meshBasicMaterial; do not "improve" it with lights.
+- Line style: the characters carry a thick, even hand-drawn outline in a dark warm brown (not pure black), flat cel
+  fills, one simple shadow tone per shape at most. The contrast between this naive line and the film-lit set IS the
+  format — never thin the line to "blend in", never add outlines to the set.
 - A contact shadow under every character, always. It is the detail that grounds them. Never 0 in a lit set.
 - A new shot on every new idea in the script, roughly every 2 s. Never cut on a timer.
 - Camera: slow push-in or dolly with a reason. No random drift, no constant orbit.

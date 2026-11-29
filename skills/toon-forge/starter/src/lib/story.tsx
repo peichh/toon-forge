@@ -2,7 +2,7 @@
 // timeline.json (written by `story.py build`) holds every line, sound effect and music cue in frames,
 // so pictures, subtitles, lip-sync, the audio mix and the OpenFilm export all read the same timing.
 import React from 'react';
-import { AbsoluteFill, Audio, Sequence, interpolate, staticFile, useCurrentFrame } from 'remotion';
+import { AbsoluteFill, Audio, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 
 export type Word = { text: string; from: number; to: number };
 export type Line = { id: string; scene: string; who: string; text: string; from: number; dur: number; file?: string; env?: number[]; words?: Word[] };
@@ -64,3 +64,25 @@ export const StoryAudio: React.FC<{ tl: StoryTimeline; voice?: number; duck?: nu
     </>
   );
 };
+
+export type WordCard = { text: string; start: number; end: number; stress?: boolean };
+/** Hybrid-format captions: 1-2 words per card, bold white centre-low, a small pop on stressed words.
+ *  cards come from scripts/captions.py (Whisper word timestamps). Deterministic from the frame. */
+export const WordCaptions: React.FC<{ cards: WordCard[]; bottom?: number; size?: number; font?: string }> =
+  ({ cards, bottom = 260, size = 88, font }) => {
+    const f = useCurrentFrame(), fps = useVideoConfig().fps, t = f / fps;
+    const card = cards.find((c) => t >= c.start && t < c.end);
+    if (!card) return null;
+    const since = t - card.start, pop = card.stress ? interpolate(since, [0, 0.09, 0.2], [1.22, 0.97, 1], { extrapolateRight: 'clamp' }) : 1;
+    const op = interpolate(since, [0, 0.05], [0, 1], { extrapolateRight: 'clamp' });
+    return (
+      <div style={{ position: 'absolute', left: 0, right: 0, bottom, textAlign: 'center', opacity: op }}>
+        <span style={{
+          display: 'inline-block', transform: `scale(${pop})`, transformOrigin: '50% 100%',
+          fontFamily: font ?? '"Noto Sans Thai", sans-serif', fontWeight: 800, fontSize: size, color: '#FFF',
+          textShadow: '0 3px 0 rgba(0,0,0,0.85), 0 0 18px rgba(0,0,0,0.5), -2px 0 0 rgba(0,0,0,0.85), 2px 0 0 rgba(0,0,0,0.85)',
+          letterSpacing: '0.01em',
+        }}>{card.text}</span>
+      </div>
+    );
+  };

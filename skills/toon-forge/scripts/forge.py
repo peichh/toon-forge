@@ -24,6 +24,7 @@ EXAMPLES = {  # name → (caps, import line, <Composition>, Thai fonts, synth-sf
     "zombie-id": (["toon", "3d", "atmosphere"], "import { ZombieId, ZOMBIE_TOTAL as ZOMBIE_ID_TOTAL } from './zombie-id/ZombieId';", '<Composition id="ZombieId" component={ZombieId} defaultProps={{ subs: true }} durationInFrames={ZOMBIE_ID_TOTAL} fps={30} width={1080} height={1920} />', [], None, "bgm.mp3"),
     "cutout-lab": (["cutout", "flat"], "import { CutoutPoses, CutoutScene } from './cutout-lab/CutoutLab';", '<Composition id="CutoutPoses" component={CutoutPoses} durationInFrames={1} fps={30} width={2700} height={2100} />\n    <Composition id="CutoutScene" component={CutoutScene} durationInFrames={460} fps={30} width={1920} height={1080} />', [], None, None),
     "style-lab": (["look", "anime", "flat", "refchar"], "import { AnimeBodies, AnimeSheet, AnimeShot, AnimeTurn, AnimeWalk, InkCast, LookSheet, StyleMatch, WatercolorPortrait, WatercolorShot } from './style-lab/StyleLab';", '<Composition id="AnimeSheet" component={AnimeSheet} durationInFrames={1} fps={30} width={2400} height={1300} />\n    <Composition id="AnimeBodies" component={AnimeBodies} durationInFrames={1} fps={30} width={2400} height={1500} />\n    <Composition id="LookSheet" component={LookSheet} durationInFrames={1} fps={30} width={3280} height={2540} />\n    <Composition id="StyleMatch" component={StyleMatch} defaultProps={{ style: {} }} durationInFrames={1} fps={30} width={800} height={600} />\n    <Composition id="WatercolorShot" component={WatercolorShot} durationInFrames={150} fps={30} width={1080} height={1920} />\n    <Composition id="WatercolorPortrait" component={WatercolorPortrait} durationInFrames={120} fps={30} width={1080} height={1920} />\n    <Composition id="AnimeTurn" component={AnimeTurn} durationInFrames={1} fps={30} width={2700} height={3900} />\n    <Composition id="InkCast" component={InkCast} durationInFrames={1} fps={30} width={1920} height={1080} />\n    <Composition id="AnimeWalk" component={AnimeWalk} durationInFrames={150} fps={30} width={1080} height={1920} />\n    <Composition id="AnimeShot" component={AnimeShot} durationInFrames={150} fps={30} width={1080} height={1920} />', ["Mali"], None, None),
+    "hybrid-lab": (["hybrid", "toon", "atmosphere", "cutout"], "import { HybridLab, HYBRID_TOTAL } from './hybrid-lab/HybridLab';", '<Composition id="HybridLab" component={HybridLab} durationInFrames={HYBRID_TOTAL} fps={30} width={1080} height={1920} />', [], None, None),
     "office-shift": (["toon", "atmosphere"], "import { OfficeShift, OFFICE_TOTAL } from './office-shift/OfficeShift';", '<Composition id="OfficeShift" component={OfficeShift} defaultProps={{ subs: true }} durationInFrames={OFFICE_TOTAL} fps={30} width={1080} height={1920} />', [], None, "bgm.mp3"),
     "apocalypse-observer": (["3d", "atmosphere"], "import { ApocalypseObserver, HORROR_TOTAL } from './apocalypse-observer/ApocalypseObserver';", '<Composition id="ApocalypseObserver" component={ApocalypseObserver} durationInFrames={HORROR_TOTAL} fps={30} width={1920} height={1080} />', ["Noto Serif Thai"], None, "horror.mp3"),
 }
@@ -43,6 +44,7 @@ CAPS = {
     "look":         (r"watercolou?r|สีน้ำ|gouache|สีโปสเตอร์|painterly|ภาพวาด|เหมือนจริง|สมจริง|semi.?real|realistic|art style|สไตล์(ภาพ|จาก|ตาม|แบบ)|style (from|of|like|reference|ref)|เรฟ|moodboard|มู้ดบอร์ด|โทนสี", "SVG filter looks: lib/look (watercolour, gouache, anime finishes, style.json from scripts/styleref.py)", [], [], "references/looks.md; Look / LookFrame, PaintIn, lookFromStyle"),
     "cutout":       (r"cut.?out|ไดคัท|ตัดชิ้น|แยกชิ้น|puppet|หุ่นกระดาษ|parts sheet|generated (image|art)|เจน(ภาพ|รูป)", "lib/cutout (puppets from a parts sheet: scripts/cutout.py check/cut/rig, CutoutPuppet with every FlatPose)", [], [], "references/cutout.md; check the sheet against the reference before cutting"),
     "anime":        (r"anime|อนิเมะ|อะนิเมะ|manga|มังงะ|shou?nen|โชเน็น|shou?jo|โชโจ|chibi|จิบิ|moe|โมเอะ|seinen|cel look|เซล|ญี่ปุ่น|japanese animation", "lib/anime (animeSpec characters on lib/refchar, speed lines, impact frames, skies, petals) + lib/look", [], [], "references/anime.md; six genre presets, finish with an anime look"),
+    "hybrid":       (r"hybrid|2\.5d|ไฮบริด|2d in 3d|flat.*3d|3d.*flat", "lib/hybrid (flat cutout puppets inside the lit 3D set, contact shadows, billboard) + lib/cutout + lib/toon or lib/props sets", [f"@remotion/three@{RV}", "three@0.178.0", "@react-three/fiber@9.3.0", "@types/three@0.178.0"], ["three/three.tsx", "three/hybrid.tsx"], "references/hybrid.md; the 2.5D history-short format: flat characters in lit sets, one voice, a true story"),
     "atmosphere":   (r"horror|สยอง|น่ากลัว|fog|หมอก|cinematic|ภาพยนตร์|mood|light|แสง|rain|ฝน|dust|apocalyp|ล่มสลาย|dark", "CSS/SVG + lib/atmosphere", [], [], "GodRays, Fog, Particles, Glow, Vignette, Letterbox"),
 }
 ALWAYS = ["thai-type"]
@@ -53,6 +55,8 @@ def caps_for(text):
     found = [c for c, (rx, *_rest) in CAPS.items() if re.search(rx, t)]
     if "toon" in found and re.search(r"stick ?man|stickman|ก้างปลา|vector|flat[ -]?(2 ?d|cartoon|style|design|illustration|vector|explainer|character|people)|flat[ ,]+([a-z-]+[ ,]+){0,2}(style|look|design|illustration|cartoon)|(การ์ตูน|สไตล์|แบบ|ภาพ|ตัวละคร) ?แบน|2 ?d|2 ?มิติ", t) and not re.search(r"3 ?d|3 ?มิติ|สามมิติ|(?<!car)toon|cel.?shad", t):
         found = [c for c in found if c != "toon"]
+    if "cutout" in found and ("toon" in found or "3d" in found) and "hybrid" not in found:
+        found.append("hybrid")
     if "toon" in found:
         if "3d" not in found:
             found.append("3d")
@@ -259,10 +263,25 @@ def load_sb(path):
     return sb
 
 
+def blender_status():
+    import shutil
+    b = shutil.which("blender")
+    if not b:
+        return "blender: not installed — sets are built in Three.js (the default; see references/hybrid.md)"
+    try:
+        out = subprocess.run([b, "--version"], capture_output=True, text=True, timeout=15)
+        ver = (out.stdout.splitlines() or ["?"])[0].strip()
+    except Exception:
+        ver = "present but --version failed"
+    uvx = shutil.which("uvx")
+    return (f"blender: {ver}" + (" + uvx present: richer Blender sets are an OPTION (never required; "
+            "characters stay flat planes either way)" if uvx else " (no uvx, so no MCP bridge — Three.js sets)"))
+
+
 def cmd_check(a):
     raw = json.load(open(a.storyboard, encoding="utf-8"))
     if "scenes" in raw and raw["scenes"] and "dur" not in raw["scenes"][0] and "bars" not in raw["scenes"][0]:
-        print(f"# {raw.get('title', '')} (script: lengths come from story.py build)\n"); story_check(raw); return
+        print(f"# {raw.get('title', '')} (script: lengths come from story.py build)\n"); story_check(raw); print(blender_status()); return
     sb = load_sb(a.storyboard)
     fps, t = sb["fps"], 0
     print(f"# {sb.get('title', sb['comp'])}  ({sb['width']}x{sb['height']} @ {fps} fps)\n")
@@ -299,6 +318,7 @@ def cmd_check(a):
     pk, _ = plan(sorted({c for s in sb["scenes"] for c in s.get("caps", [])}))
     print("toolset:", ", ".join(sorted({CAPS[c][1] for s in sb["scenes"] for c in s.get("caps", [])})))
     print("npm:", " ".join(pk) or "nothing extra")
+    print(blender_status())
 
 
 def sha(paths, extra):

@@ -71,10 +71,32 @@ The hero prop — the thing the story is about — is built as a proper object a
 
 ## Blender, when it is available
 
-The hybrid pipeline does not require Blender. If the machine HAS Blender plus the MCP bridge
-(`uvx mcp-for-blender`), richer sets are worth it: real HDRI fill, depth of field, material wear.
-Use it for the set only — characters stay flat cut-out planes either way; the contract above does not change.
-`forge.py check` reports whether Blender is available. Never make an episode depend on it.
+The hybrid pipeline does not require Blender — the Three.js path above renders everything. When Blender IS
+installed (`forge.py check` says so), the `blender/` toolkit renders the same hybrid format with real line art:
+inverted-hull ink on the set, filmic-soft daylight, and the SAME flat unlit characters with contact shadows.
+
+The pipeline, end to end:
+
+```bash
+# 1. rig the character as usual, grow the neck, then extract parts with edge bleed (kills the alpha halo)
+python3 scripts/cutout.py neck src/boy/front.rig.json
+python3 blender/brender.py --extract src/boy/front.rig.json work/parts
+
+# 2. export the pose timeline — the same cutoutLayout math the Three.js hybrid renders, as matrices per frame
+node blender/export_poses.js src/boy/front.rig.json work/poses.json --fps 30 --frames 240 --script anim.json
+#    anim.json: [{ "frame": 0, "pose": {shR: 10}, "swap": {...} }, ...] — keys interpolate linearly
+
+# 3. render the 3D pass headless (xvfb-run gives EEVEE a software GL context; GPU machines skip xvfb-run)
+xvfb-run -a blender -b -P blender/brender.py -- scene.json
+#    scene.json: fps/frames/res/out, camera loc0/look/loc1 (push-in), characters[], set "office"
+#    output: one PNG per frame → assemble with ffmpeg or drop into a Remotion comp for word captions + audio
+```
+
+Rules that survive the move to Blender: characters stay FLAT (unlit emission materials — never let the set
+lighting shade them), the contact shadow is a soft blob not a cast shadow, cameras only push in slowly, and the
+ink lives on the SET (thick even dark-warm-brown hulls), never on the characters' fill. Render speed on a GPU-less
+box is ~8 s/frame at half-res with samples=8 — draft there, final renders belong on any machine with a GPU.
+Never make an episode depend on Blender: without it, everything above falls back to lib/hybrid + Three.js.
 
 ## The review loop — before anyone sees the episode
 

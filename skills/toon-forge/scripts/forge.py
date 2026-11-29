@@ -264,18 +264,20 @@ def load_sb(path):
 
 
 def blender_status():
-    import shutil
+    import shutil, glob
     b = shutil.which("blender")
     if not b:
-        return "blender: not installed — sets are built in Three.js (the default; see references/hybrid.md)"
+        for cand in [os.path.expanduser("~/tools/blender/blender"), "/opt/blender/blender"] + sorted(glob.glob(os.path.expanduser("~/blender*/blender"))):
+            if os.path.exists(cand):
+                b = cand; break
+    if not b:
+        return "blender: not installed — sets are built in Three.js (the default; the Blender path in references/hybrid.md activates when it is)"
     try:
         out = subprocess.run([b, "--version"], capture_output=True, text=True, timeout=15)
         ver = (out.stdout.splitlines() or ["?"])[0].strip()
     except Exception:
         ver = "present but --version failed"
-    uvx = shutil.which("uvx")
-    return (f"blender: {ver}" + (" + uvx present: richer Blender sets are an OPTION (never required; "
-            "characters stay flat planes either way)" if uvx else " (no uvx, so no MCP bridge — Three.js sets)"))
+    return f"blender: {ver} ({b}) — the blender/ toolkit path in references/hybrid.md is available; characters stay flat either way"
 
 
 def cmd_check(a):
